@@ -117,7 +117,7 @@ export default function ContactsPage() {
             <div className="flex justify-between items-center mb-4">
               <div>
                 <h1 className="text-2xl font-semibold text-gray-900">Contacts</h1>
-                <p className="text-sm text-gray-500">136 contacts</p>
+                <p className="text-sm text-gray-500">136 contacts • Deploy Test</p>
               </div>
               <div className="flex space-x-2">
                 <Button variant="outline" className="flex items-center space-x-2">
