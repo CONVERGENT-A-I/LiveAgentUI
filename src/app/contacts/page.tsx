@@ -1,4 +1,5 @@
 'use client'
+// Test comment for Vercel auto-deploy check - 2026-09-13
 
 import { useState } from 'react'
 import { Search, Video, ChevronDown, Phone, MessageSquare, Video as VideoIcon, MoreHorizontal, Plus } from 'lucide-react'
