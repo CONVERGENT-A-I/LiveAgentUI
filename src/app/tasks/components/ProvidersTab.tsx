@@ -31,7 +31,7 @@ const exampleData = {
   borrowers: [
     {
       id: '1',
-      type: 'borrower',
+      type: 'borrower' as const,
       name: 'Linda Khoury',
       email: 'linda223@gmail.com',
       phone: '123123234',
@@ -39,7 +39,7 @@ const exampleData = {
     },
     {
       id: '2',
-      type: 'borrower',
+      type: 'borrower' as const,
       name: 'Nick Biderevich',
       email: 'nick523@gmail.com',
       phone: '123123234',
@@ -49,7 +49,7 @@ const exampleData = {
   lenders: [
     {
       id: '3',
-      type: 'lender',
+      type: 'lender' as const,
       role: 'Lender',
       name: 'Mike Males',
       email: 'mike@gmail.com',
@@ -58,7 +58,7 @@ const exampleData = {
     },
     {
       id: '4',
-      type: 'lender',
+      type: 'lender' as const,
       role: 'Lender Underwriter',
       name: 'Chris Wills',
       email: 'chris@gmail.com',
@@ -70,7 +70,7 @@ const exampleData = {
   settlement: [
     {
       id: '5',
-      type: 'settlement',
+      type: 'settlement' as const,
       role: 'Title Company',
       company: 'ABC Company',
       name: 'John Pike',
@@ -82,7 +82,7 @@ const exampleData = {
   notary: [
     {
       id: '6',
-      type: 'notary',
+      type: 'notary' as const,
       name: 'Andrew Leos',
       email: 'andrew@gmail.com',
       phone: '123123234',
@@ -100,7 +100,7 @@ const exampleData = {
   other: [
     {
       id: '7',
-      type: 'other',
+      type: 'other' as const,
       role: 'Realtor',
       name: 'Anthony K',
       email: 'anthony@gmail.com',
@@ -109,7 +109,7 @@ const exampleData = {
     },
     {
       id: '8',
-      type: 'other',
+      type: 'other' as const,
       role: 'Seller',
       name: 'Peter Biderevich',
       email: 'peter@gmail.com',
@@ -118,7 +118,7 @@ const exampleData = {
     },
     {
       id: '9',
-      type: 'other',
+      type: 'other' as const,
       role: 'Witness 1',
       name: 'Jeffery Nick',
       email: 'jeff@gmail.com',

@@ -19,7 +19,7 @@ interface NewTodoModalProps {
       avatar: string
     }
   }
-  setNewTodo: (todo: any) => void
+  setNewTodo: (todo: NewTodoModalProps['newTodo'] | ((prev: NewTodoModalProps['newTodo']) => NewTodoModalProps['newTodo'])) => void
   onClose: () => void
   onSubmit: () => void
   availableLabels: Label[]
@@ -33,10 +33,10 @@ export function NewTodoModal({
   availableLabels
 }: NewTodoModalProps) {
   const toggleLabel = (labelId: string) => {
-    setNewTodo(prev => ({
+    setNewTodo((prev: NewTodoModalProps['newTodo']) => ({
       ...prev,
       selectedLabels: prev.selectedLabels.includes(labelId)
-        ? prev.selectedLabels.filter(id => id !== labelId)
+        ? prev.selectedLabels.filter((id: string) => id !== labelId)
         : [...prev.selectedLabels, labelId]
     }))
   }

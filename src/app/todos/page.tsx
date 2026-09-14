@@ -124,7 +124,7 @@ export default function TodosPage() {
   const [newTodo, setNewTodo] = useState({
     title: '',
     description: '',
-    selectedLabels: [] as Label[],
+    selectedLabels: [] as string[],
     dueDate: '',
     assignee: {
       name: 'Bane Woods',
@@ -144,7 +144,7 @@ export default function TodosPage() {
       id: Math.random().toString(),
       title: newTodo.title,
       description: newTodo.description,
-      labels: newTodo.selectedLabels.map(l => l.name),
+      labels: newTodo.selectedLabels,
       dueDate: newTodo.dueDate || 'Add Due Date',
       assignee: newTodo.assignee,
       status: 'In Progress',

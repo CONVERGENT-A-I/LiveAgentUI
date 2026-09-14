@@ -27,6 +27,7 @@ const recentCalls: Call[] = [
   },
   {
     id: '2',
+    name: 'Unknown',
     number: '+33 213 123 1231',
     time: '8m ago',
     type: 'incoming',

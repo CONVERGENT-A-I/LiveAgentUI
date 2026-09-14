@@ -16,7 +16,7 @@ import {
 import { useCallBanner } from '@/contexts/CallBannerContext'
 import { useChat } from '@/contexts/ChatContext'
 
-interface Message {
+export interface Message {
   id: string
   sender: string
   text: string
@@ -257,7 +257,7 @@ const ChatDrawer = () => {
                 </div>
               </div>
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {selectedChat.messages?.map((message) => (
+                {selectedChat.messages?.map((message: ChatMessage) => (
                   <div key={message.id} className={`flex flex-col ${message.isOutgoing ? 'items-end' : 'items-start'}`}>
                     {message.date && (
                       <div className="text-xs text-gray-400 my-2 text-center w-full">

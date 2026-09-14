@@ -98,6 +98,11 @@ const activities: ActivityEntry[] = [
   {
     id: '3',
     type: 'voice',
+    user: {
+      name: 'Linda Khoury',
+      role: 'Borrower',
+      avatar: 'https://picsum.photos/id/1027/40/40'
+    },
     participants: [
       { name: 'Linda Khoury', avatar: 'https://picsum.photos/id/1027/40/40' },
       { name: 'Chaya Poltrik', avatar: 'https://picsum.photos/id/1028/40/40' }
@@ -108,6 +113,11 @@ const activities: ActivityEntry[] = [
   {
     id: '4',
     type: 'video',
+    user: {
+      name: 'Chaya Poltrik',
+      role: 'Closing Agent',
+      avatar: 'https://picsum.photos/id/1028/40/40'
+    },
     participants: [
       { name: 'Linda Khoury', avatar: 'https://picsum.photos/id/1027/40/40' },
       { name: 'Chaya Poltrik', avatar: 'https://picsum.photos/id/1028/40/40' },

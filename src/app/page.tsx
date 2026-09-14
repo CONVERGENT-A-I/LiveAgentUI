@@ -183,13 +183,7 @@ function HomeContent() {
             {upcomingMeetings.map((meeting, index) => (
               <div 
                 key={index} 
-                className="bg-white p-3 sm:p-4 rounded-lg flex-none"
-                style={{ 
-                  width: '280px',
-                  '@media (max-width: 640px)': {
-                    width: 'calc(100vw - 48px)'
-                  }
-                }}
+                className="bg-white p-3 sm:p-4 rounded-lg flex-none w-[280px] sm:w-[280px]"
               >
                 <div className="flex justify-between items-start mb-3 sm:mb-4">
                   <div>

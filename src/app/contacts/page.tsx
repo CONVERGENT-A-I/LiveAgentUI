@@ -2,114 +2,668 @@
 // Test comment for Vercel auto-deploy check - 2026-09-13
 
 import { useState } from 'react'
-import { Search, Video, ChevronDown, Phone, MessageSquare, Video as VideoIcon, MoreHorizontal, Plus } from 'lucide-react'
+import { Search, Video, ChevronDown, Phone, MessageSquare, Video as VideoIcon, MoreHorizontal, Plus, Building2, User, Pencil, Trash2, Star, Calendar } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import { useCallBanner } from '@/contexts/CallBannerContext'
+import { AddContactModal } from '@/components/add-contact-modal'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+
+type ContactType = 'All' | 'Favorites' | 'Departments' | 'Branches' | 'External' | 'Notary'
 
 interface Contact {
+  id: string
   name: string
   title: string
   avatar: string
   status?: 'online' | 'offline'
   phone?: string
-  salesId?: string
-  timeAgo?: string
+  department?: string
+  branch?: string
+  type: 'internal' | 'external' | 'notary'
+  isFavorite?: boolean
+  notaryInfo?: {
+    jurisdiction: string
+    license: string
+    expiryDate: string
+    seal: string
+  }
+  company?: string
 }
 
 interface Branch {
+  id: string
   title: string
   address: string
   members: number
-  expanded?: boolean
   manager?: Contact
   contacts?: Contact[]
 }
 
-const branches: Branch[] = [
+interface Department {
+  id: string
+  name: string
+  contacts: Contact[]
+}
+
+interface NotaryContact {
+  id: string
+  name: string
+  title: string
+  avatar: string
+  jurisdiction: string
+  license: string
+  expiryDate: string
+  seal: string
+  phone: string
+}
+
+// Sample data
+const allContacts: Contact[] = [
   {
-    title: 'Branch Title A',
-    address: '206 Saint Francis Rd, Eufaula, Alabama(AL), 36027',
-    members: 132,
-    manager: {
-      name: 'Berry Halmark',
-      title: 'Branch Manager',
-      avatar: 'https://picsum.photos/id/1011/40/40',
-      status: 'online'
-    },
-    contacts: [
-      {
-        name: 'Amy Thompson',
-        title: 'Title',
-        avatar: 'https://picsum.photos/id/1027/40/40',
-        status: 'online',
-        salesId: '14:23',
-        phone: '+33 213 123 1231',
-        timeAgo: '2m ago'
-      },
-      {
-        name: 'Adam Loos',
-        title: 'Title',
-        avatar: 'https://picsum.photos/id/1012/40/40',
-        status: 'offline',
-        salesId: '14:23',
-        phone: '+33 213 123 1231',
-        timeAgo: '8m ago'
-      }
-    ]
+    id: '1',
+    name: 'Adam Loos',
+    title: 'Branch Manager',
+    avatar: 'https://picsum.photos/id/1011/40/40',
+    status: 'online',
+    phone: '+33 213 123 1231',
+    department: 'Sales',
+    branch: 'Branch Title A',
+    type: 'internal',
+    isFavorite: false
   },
   {
-    title: 'Branch Title B',
-    address: '105, Pocola, Oklahoma(OK), 74902',
-    members: 122,
-    expanded: false
+    id: '2',
+    name: 'Amy Thompson',
+    title: 'Marketing Officer',
+    avatar: 'https://picsum.photos/id/1027/40/40',
+    status: 'online',
+    phone: '+33 213 123 1231',
+    department: 'Sales',
+    branch: 'Branch Title A',
+    type: 'internal',
+    isFavorite: true
+  },
+  {
+    id: '3',
+    name: 'Aiden Meyers',
+    title: 'Sales Manager',
+    avatar: 'https://picsum.photos/id/1012/40/40',
+    status: 'offline',
+    phone: '+33 213 123 1231',
+    department: 'Finance',
+    branch: 'Branch Title A',
+    type: 'internal',
+    isFavorite: false
+  },
+  {
+    id: '4',
+    name: 'Andrew Woods',
+    title: 'Operations Manager',
+    avatar: 'https://picsum.photos/id/1013/40/40',
+    status: 'online',
+    phone: '+33 213 123 1231',
+    department: 'Sales',
+    branch: 'Branch Title B',
+    type: 'external',
+    company: 'ABC Company',
+    isFavorite: false
+  },
+  {
+    id: '5',
+    name: 'Bella Rogers',
+    title: 'Area Manager',
+    avatar: 'https://picsum.photos/id/1025/40/40',
+    status: 'online',
+    phone: '+33 213 123 1231',
+    department: 'Sales',
+    branch: 'Branch Title B',
+    type: 'internal',
+    isFavorite: true
+  },
+  {
+    id: '6',
+    name: 'Berry Halmark',
+    title: 'Field Officer',
+    avatar: 'https://picsum.photos/id/1014/40/40',
+    status: 'online',
+    phone: '+33 213 123 1231',
+    department: 'Sales',
+    branch: 'Branch Title B',
+    type: 'internal',
+    isFavorite: true
+  },
+  {
+    id: '7',
+    name: 'Brain Johnson',
+    title: 'Sales Representative',
+    avatar: 'https://picsum.photos/id/1015/40/40',
+    status: 'offline',
+    phone: '+33 213 123 1231',
+    department: 'Finance',
+    branch: 'Branch Title A',
+    type: 'internal',
+    isFavorite: false
   }
 ]
 
-const tabs = [
-  { name: 'All', count: null },
-  { name: 'Favorites', count: null },
-  { name: 'Departments', count: null },
-  { name: 'Branches', count: null },
-  { name: 'External', count: null },
-  { name: 'Notary', count: null },
+const notaryContacts: NotaryContact[] = [
+  {
+    id: 'n1',
+    name: 'Notary Title',
+    title: 'Certified Notary',
+    avatar: 'https://picsum.photos/id/1020/40/40',
+    jurisdiction: 'New York',
+    license: '8/27/81 • Expiring on: 3/12/2022',
+    expiryDate: '3/12/2022',
+    seal: 'Lorem ipsum',
+    phone: '+33 213 123 1231'
+  },
+  {
+    id: 'n2',
+    name: 'Notary Title',
+    title: 'Public Notary',
+    avatar: 'https://picsum.photos/id/1021/40/40',
+    jurisdiction: 'Florida',
+    license: '8/27/81 • Expiring on: 3/12/2022',
+    expiryDate: '3/12/2022',
+    seal: 'Lorem ipsum',
+    phone: '+33 213 123 1231'
+  },
+  {
+    id: 'n3',
+    name: 'Notary Title',
+    title: 'Licensed Notary',
+    avatar: 'https://picsum.photos/id/1022/40/40',
+    jurisdiction: 'New York',
+    license: '8/27/81 • Expiring on: 3/12/2022',
+    expiryDate: '3/12/2022',
+    seal: 'Lorem ipsum',
+    phone: '+33 213 123 1231'
+  }
+]
+
+const branches: Branch[] = [
+  {
+    id: 'b1',
+    title: 'Branch Title A',
+    address: '206 Saint Francis Rd, Eufaula, Alabama(AL), 36027',
+    members: 132,
+    manager: allContacts[0],
+    contacts: [allContacts[1], allContacts[2]]
+  },
+  {
+    id: 'b2',
+    title: 'Branch Title B',
+    address: '105, Pocola, Oklahoma(OK), 74902',
+    members: 122,
+    manager: allContacts[4],
+    contacts: [allContacts[5], allContacts[6]]
+  },
+  {
+    id: 'b3',
+    title: 'Branch Title C',
+    address: '7c E 5th Ave, Collegeville, Pennsylvania(PA), 19428',
+    members: 162,
+  },
+  {
+    id: 'b4',
+    title: 'Branch Title D',
+    address: '2920 Grand Haven Dr. Troy, Michigan(MI), 48083',
+    members: 23,
+  }
+]
+
+const departments: Department[] = [
+  {
+    id: 'd1',
+    name: 'Sales',
+    contacts: allContacts.filter(c => c.department === 'Sales')
+  },
+  {
+    id: 'd2',
+    name: 'Finance',
+    contacts: allContacts.filter(c => c.department === 'Finance')
+  }
 ]
 
 const recentCalls: Contact[] = [
   {
+    id: 'rc1',
     name: 'John Doe',
-    title: 'VIA SALES HQ',
+    title: 'SALES HQ',
     avatar: 'https://picsum.photos/id/1015/40/40',
     phone: '+33 213 123 1231',
-    timeAgo: '1m ago',
-    salesId: '14:23'
+    type: 'internal'
   },
   {
+    id: 'rc2',
     name: 'Sharon Williams',
-    title: 'VIA SALES HQ',
+    title: 'SALES HQ',
     avatar: 'https://picsum.photos/id/1014/40/40',
     phone: '+33 213 123 1231',
-    timeAgo: '2m ago',
-    salesId: '14:23'
+    type: 'internal'
   }
 ]
 
 export default function ContactsPage() {
   const [searchQuery, setSearchQuery] = useState('')
+  const [showAddContactModal, setShowAddContactModal] = useState(false)
+  const [activeTab, setActiveTab] = useState<ContactType>('All')
+  const [contacts, setContacts] = useState<Contact[]>(allContacts)
+  const [deleteContactId, setDeleteContactId] = useState<string | null>(null)
+  const [editingContact, setEditingContact] = useState<Contact | null>(null)
+  const [expandedBranches, setExpandedBranches] = useState<Record<string, boolean>>({})
   const { setShowCallBanner, setPhoneNumber } = useCallBanner()
 
-  const handleCallClick = (contact: Contact) => {
+  const handleCallClick = (contact: Contact | NotaryContact) => {
     setPhoneNumber(contact.phone || '')
     setShowCallBanner(true, {
       name: contact.name,
       phoneNumber: contact.phone || '',
       callType: 'Outgoing Voice Call',
-      via: contact.title?.replace('VIA ', '') || 'SALES HQ'
+      via: 'title' in contact ? contact.title : 'SALES HQ'
     })
+  }
+
+  const handleToggleFavorite = (contactId: string) => {
+    setContacts(prevContacts =>
+      prevContacts.map(contact =>
+        contact.id === contactId
+          ? { ...contact, isFavorite: !contact.isFavorite }
+          : contact
+      )
+    )
+  }
+
+  const handleDeleteContact = (contactId: string) => {
+    setContacts(prevContacts => prevContacts.filter(c => c.id !== contactId))
+    setDeleteContactId(null)
+  }
+
+  const handleUpdateContact = (contact: Contact) => {
+    setEditingContact(contact)
+    setShowAddContactModal(true)
+  }
+
+  const handleScheduleMeeting = (contact: Contact) => {
+    // Placeholder for schedule meeting functionality
+    console.log('Schedule meeting with:', contact.name)
+    alert(`Schedule meeting feature coming soon!\nContact: ${contact.name}`)
+  }
+
+  const toggleBranch = (branchId: string) => {
+    setExpandedBranches(prev => ({
+      ...prev,
+      [branchId]: !prev[branchId]
+    }))
+  }
+
+  const getFilteredContent = () => {
+    let contactsList: Contact[] = []
+    
+    switch (activeTab) {
+      case 'All':
+        contactsList = contacts
+        break
+      case 'Favorites':
+        contactsList = contacts.filter(c => c.isFavorite)
+        break
+      case 'External':
+        contactsList = contacts.filter(c => c.type === 'external')
+        break
+      case 'Departments':
+      case 'Branches':
+      case 'Notary':
+        return null // Will handle separately
+      default:
+        contactsList = contacts
+    }
+
+    // Apply search filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase()
+      contactsList = contactsList.filter(contact => 
+        contact.name.toLowerCase().includes(query) ||
+        contact.title.toLowerCase().includes(query) ||
+        contact.phone?.includes(query) ||
+        contact.department?.toLowerCase().includes(query) ||
+        contact.branch?.toLowerCase().includes(query)
+      )
+    }
+
+    return contactsList
+  }
+
+  const filteredContacts = getFilteredContent()
+
+  const getFilteredDepartments = () => {
+    if (!searchQuery.trim()) return departments
+    
+    const query = searchQuery.toLowerCase()
+    return departments.map(dept => ({
+      ...dept,
+      contacts: dept.contacts.filter(contact =>
+        contact.name.toLowerCase().includes(query) ||
+        contact.title.toLowerCase().includes(query) ||
+        contact.phone?.includes(query)
+      )
+    })).filter(dept => dept.contacts.length > 0)
+  }
+
+  const getFilteredBranches = () => {
+    if (!searchQuery.trim()) return branches
+    
+    const query = searchQuery.toLowerCase()
+    return branches.filter(branch => {
+      // Check branch name and address
+      if (branch.title.toLowerCase().includes(query) || 
+          branch.address.toLowerCase().includes(query)) {
+        return true
+      }
+      
+      // Check if manager matches
+      if (branch.manager && (
+        branch.manager.name.toLowerCase().includes(query) ||
+        branch.manager.title.toLowerCase().includes(query)
+      )) {
+        return true
+      }
+      
+      // Check if any contact matches
+      if (branch.contacts && branch.contacts.some(contact =>
+        contact.name.toLowerCase().includes(query) ||
+        contact.title.toLowerCase().includes(query)
+      )) {
+        return true
+      }
+      
+      return false
+    })
+  }
+
+  const getFilteredNotaries = () => {
+    if (!searchQuery.trim()) return notaryContacts
+    
+    const query = searchQuery.toLowerCase()
+    return notaryContacts.filter(notary =>
+      notary.name.toLowerCase().includes(query) ||
+      notary.jurisdiction.toLowerCase().includes(query) ||
+      notary.phone?.includes(query)
+    )
+  }
+
+  const renderContent = () => {
+    if (activeTab === 'Departments') {
+      const filteredDepartments = getFilteredDepartments()
+      
+      if (filteredDepartments.length === 0) {
+        return (
+          <div className="px-6 py-8 text-center text-gray-500">
+            No contacts found matching "{searchQuery}"
+          </div>
+        )
+      }
+      
+      return (
+        <div className="px-6 py-4">
+          {filteredDepartments.map((dept) => (
+            <div key={dept.id} className="mb-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">{dept.name}</h3>
+              <div className="space-y-2">
+                {dept.contacts.map((contact) => (
+                  <ContactListItem 
+                    key={contact.id} 
+                    contact={contact} 
+                    onCallClick={handleCallClick}
+                    onToggleFavorite={handleToggleFavorite}
+                    onDelete={setDeleteContactId}
+                    onUpdate={handleUpdateContact}
+                    onScheduleMeeting={handleScheduleMeeting}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    if (activeTab === 'Branches') {
+      const filteredBranches = getFilteredBranches()
+      
+      if (filteredBranches.length === 0) {
+        return (
+          <div className="px-6 py-8 text-center text-gray-500">
+            No branches found matching "{searchQuery}"
+          </div>
+        )
+      }
+      
+      return (
+        <div className="px-6 py-4">
+          {filteredBranches.map((branch) => {
+            const isExpanded = expandedBranches[branch.id] ?? true // Default to expanded
+            
+            return (
+              <div key={branch.id} className="mb-4 bg-gray-50 rounded-lg overflow-hidden">
+                <div className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
+                        <Building2 className="h-5 w-5 text-gray-600" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-gray-900">{branch.title}</h3>
+                        <p className="text-sm text-gray-500 mt-1">
+                          📍 {branch.address}
+                        </p>
+                        <p className="text-sm text-gray-500 mt-1">
+                          👥 {branch.members} Members
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => toggleBranch(branch.id)}
+                      className="p-1 hover:bg-gray-200 rounded transition-colors"
+                    >
+                      <ChevronDown 
+                        className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${
+                          isExpanded ? '' : '-rotate-90'
+                        }`} 
+                      />
+                    </button>
+                  </div>
+
+                  {isExpanded && (
+                    <>
+                      {branch.manager && (
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <div className="text-xs text-gray-500 mb-2">Branch Manager</div>
+                          <ContactListItem 
+                            contact={branch.manager} 
+                            onCallClick={handleCallClick}
+                            onToggleFavorite={handleToggleFavorite}
+                            onDelete={setDeleteContactId}
+                            onUpdate={handleUpdateContact}
+                            onScheduleMeeting={handleScheduleMeeting}
+                          />
+                        </div>
+                      )}
+
+                      {branch.contacts && branch.contacts.length > 0 && (
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <div className="text-xs text-gray-500 mb-2">Team Members</div>
+                          <div className="space-y-2">
+                            {branch.contacts.map((contact) => (
+                              <ContactListItem 
+                                key={contact.id} 
+                                contact={contact} 
+                                onCallClick={handleCallClick}
+                                onToggleFavorite={handleToggleFavorite}
+                                onDelete={setDeleteContactId}
+                                onUpdate={handleUpdateContact}
+                                onScheduleMeeting={handleScheduleMeeting}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )
+    }
+
+    if (activeTab === 'Notary') {
+      const filteredNotaries = getFilteredNotaries()
+      
+      if (filteredNotaries.length === 0) {
+        return (
+          <div className="px-6 py-8 text-center text-gray-500">
+            No notaries found matching "{searchQuery}"
+          </div>
+        )
+      }
+      
+      return (
+        <div className="px-6 py-4">
+          {filteredNotaries.map((notary) => (
+            <div key={notary.id} className="mb-4 bg-white border border-gray-200 rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 bg-blue-100 rounded flex items-center justify-center flex-shrink-0">
+                  <User className="h-5 w-5 text-blue-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-gray-900">{notary.name}</h3>
+                  <p className="text-sm text-gray-600">📍 {notary.jurisdiction}</p>
+                  <p className="text-sm text-gray-500 mt-1">License: {notary.license} • Seal: {notary.seal}</p>
+                  
+                  <div className="flex items-center gap-2 mt-3">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="rounded-full h-8 w-8 p-0"
+                      onClick={() => handleCallClick(notary)}
+                    >
+                      <Phone className="h-4 w-4 text-gray-600" />
+                    </Button>
+                    <Button variant="ghost" size="sm" className="rounded-full h-8 w-8 p-0">
+                      <MessageSquare className="h-4 w-4 text-gray-600" />
+                    </Button>
+                    <Button variant="ghost" size="sm" className="rounded-full h-8 w-8 p-0">
+                      <VideoIcon className="h-4 w-4 text-gray-600" />
+                    </Button>
+                    <Button variant="ghost" size="sm" className="rounded-full h-8 w-8 p-0">
+                      <MoreHorizontal className="h-4 w-4 text-gray-600" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    // All, Favorites, External - render contact list
+    if (filteredContacts) {
+      if (filteredContacts.length === 0) {
+        return (
+          <div className="px-6 py-8 text-center text-gray-500">
+            No contacts found matching "{searchQuery}"
+          </div>
+        )
+      }
+      
+      // Group by first letter
+      const groupedContacts = filteredContacts.reduce((acc, contact) => {
+        const firstLetter = contact.name[0].toUpperCase()
+        if (!acc[firstLetter]) {
+          acc[firstLetter] = []
+        }
+        acc[firstLetter].push(contact)
+        return acc
+      }, {} as Record<string, Contact[]>)
+
+      return (
+        <div className="px-6 py-4">
+          {Object.keys(groupedContacts).sort().map((letter) => (
+            <div key={letter} className="mb-6">
+              <h3 className="text-sm font-semibold text-gray-400 mb-3">{letter}</h3>
+              <div className="space-y-2">
+                {groupedContacts[letter].map((contact) => (
+                  <ContactListItem 
+                    key={contact.id} 
+                    contact={contact} 
+                    onCallClick={handleCallClick}
+                    onToggleFavorite={handleToggleFavorite}
+                    onDelete={setDeleteContactId}
+                    onUpdate={handleUpdateContact}
+                    onScheduleMeeting={handleScheduleMeeting}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    return null
   }
 
   return (
     <div className="flex h-full">
+      {/* Add Contact Modal */}
+      <AddContactModal 
+        open={showAddContactModal} 
+        onOpenChange={setShowAddContactModal}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteContactId !== null} onOpenChange={() => setDeleteContactId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete{' '}
+              <strong>{contacts.find(c => c.id === deleteContactId)?.name}</strong> from contacts?
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => deleteContactId && handleDeleteContact(deleteContactId)}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Main Contact List */}
       <div className="flex-1 bg-white overflow-y-auto">
         <div className="border-b border-gray-200">
@@ -117,14 +671,18 @@ export default function ContactsPage() {
             <div className="flex justify-between items-center mb-4">
               <div>
                 <h1 className="text-2xl font-semibold text-gray-900">Contacts</h1>
-                <p className="text-sm text-gray-500">136 contacts • Deploy Test</p>
+                <p className="text-sm text-gray-500">{contacts.length} contacts</p>
               </div>
               <div className="flex space-x-2">
                 <Button variant="outline" className="flex items-center space-x-2">
                   <Video className="h-4 w-4" />
                   <span>Invite to meeting</span>
                 </Button>
-                <Button variant="outline" className="px-2">
+                <Button 
+                  variant="outline" 
+                  className="px-2"
+                  onClick={() => setShowAddContactModal(true)}
+                >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -136,68 +694,33 @@ export default function ContactsPage() {
               <input
                 type="text"
                 placeholder="Search name, phone no."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             {/* Tabs */}
-            <div className="flex space-x-8 mt-6">
-              {tabs.map((tab) => (
+            <div className="flex space-x-8 mt-6 overflow-x-auto">
+              {(['All', 'Favorites', 'Departments', 'Branches', 'External', 'Notary'] as ContactType[]).map((tab) => (
                 <button
-                  key={tab.name}
-                  className={`pb-2 text-sm font-medium ${
-                    tab.name === 'Departments'
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`pb-2 text-sm font-medium whitespace-nowrap ${
+                    activeTab === tab
                       ? 'text-blue-600 border-b-2 border-blue-600'
                       : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
-                  {tab.name}
-                  {tab.count && <span className="ml-2 text-gray-400">({tab.count})</span>}
+                  {tab}
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Contact List */}
-        <div className="px-6 py-4">
-          {branches.map((branch, index) => (
-            <div key={index} className="mb-4 bg-gray-50 rounded-lg">
-              <div className="p-4">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="font-medium text-gray-900">{branch.title}</h3>
-                    <p className="text-sm text-gray-500 mt-1">
-                      <span className="inline-block mr-1">📍</span>
-                      {branch.address}
-                    </p>
-                    <p className="text-sm text-gray-500 mt-1">
-                      <span className="inline-block mr-1">👥</span>
-                      {branch.members} Members
-                    </p>
-                  </div>
-                  <ChevronDown className="h-5 w-5 text-gray-400" />
-                </div>
-
-                {branch.manager && (
-                  <div className="mt-4">
-                    <div className="text-sm text-gray-500 mb-2">Branch Manager</div>
-                    <ContactRow contact={branch.manager} />
-                  </div>
-                )}
-
-                {branch.contacts && (
-                  <div className="mt-4">
-                    <div className="text-sm text-gray-500 mb-2">Secondary Contact</div>
-                    {branch.contacts.map((contact, contactIndex) => (
-                      <ContactRow key={contactIndex} contact={contact} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+        {/* Contact List Content */}
+        {renderContent()}
       </div>
 
       {/* Right Sidebar */}
@@ -210,9 +733,9 @@ export default function ContactsPage() {
         </div>
 
         <div className="space-y-4">
-          {recentCalls.map((contact, index) => (
+          {recentCalls.map((contact) => (
             <div 
-              key={index} 
+              key={contact.id} 
               className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer"
               onClick={() => handleCallClick(contact)}
             >
@@ -223,16 +746,11 @@ export default function ContactsPage() {
                 <div>
                   <div className="font-medium text-gray-900">{contact.name}</div>
                   <div className="text-xs text-gray-500">
-                    {contact.title}
-                    {contact.salesId && (
-                      <span className="ml-2 px-1.5 py-0.5 bg-gray-200 rounded text-gray-600">
-                        {contact.salesId}
-                      </span>
-                    )}
+                    VIA {contact.title}
                   </div>
                 </div>
               </div>
-              <div className="text-sm text-gray-500">{contact.timeAgo}</div>
+              <div className="text-sm text-gray-500">1m ago</div>
             </div>
           ))}
         </div>
@@ -241,9 +759,23 @@ export default function ContactsPage() {
   )
 }
 
-function ContactRow({ contact }: { contact: Contact }) {
+function ContactListItem({ 
+  contact, 
+  onCallClick,
+  onToggleFavorite,
+  onDelete,
+  onUpdate,
+  onScheduleMeeting
+}: { 
+  contact: Contact
+  onCallClick: (contact: Contact) => void
+  onToggleFavorite: (contactId: string) => void
+  onDelete: (contactId: string) => void
+  onUpdate: (contact: Contact) => void
+  onScheduleMeeting: (contact: Contact) => void
+}) {
   return (
-    <div className="flex items-center justify-between py-2">
+    <div className="flex items-center justify-between py-3 px-3 hover:bg-gray-50 rounded-lg">
       <div className="flex items-center space-x-3">
         <div className="relative">
           <Image
@@ -260,31 +792,104 @@ function ContactRow({ contact }: { contact: Contact }) {
           )}
         </div>
         <div>
-          <div className="font-medium text-gray-900">{contact.name}</div>
+          <div className="font-medium text-gray-900 flex items-center gap-2">
+            {contact.name}
+            {contact.isFavorite && (
+              <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+            )}
+          </div>
           <div className="text-sm text-gray-500">
             {contact.title}
-            {contact.salesId && (
-              <span className="ml-2 px-1.5 py-0.5 bg-gray-200 rounded text-gray-600">
-                {contact.salesId}
+            {contact.type === 'external' && contact.company && (
+              <span className="ml-2 px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">
+                External
               </span>
             )}
           </div>
         </div>
       </div>
       <div className="flex items-center space-x-2">
-        <Button variant="ghost" size="sm" className="rounded-full w-8 h-8 p-0">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="rounded-full w-8 h-8 p-0"
+          onClick={(e) => {
+            e.stopPropagation()
+            onCallClick(contact)
+          }}
+        >
           <Phone className="h-4 w-4 text-gray-500" />
         </Button>
-        <Button variant="ghost" size="sm" className="rounded-full w-8 h-8 p-0">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="rounded-full w-8 h-8 p-0"
+          onClick={(e) => e.stopPropagation()}
+        >
           <MessageSquare className="h-4 w-4 text-gray-500" />
         </Button>
-        <Button variant="ghost" size="sm" className="rounded-full w-8 h-8 p-0">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="rounded-full w-8 h-8 p-0"
+          onClick={(e) => e.stopPropagation()}
+        >
           <VideoIcon className="h-4 w-4 text-gray-500" />
         </Button>
-        <Button variant="ghost" size="sm" className="rounded-full w-8 h-8 p-0">
-          <MoreHorizontal className="h-4 w-4 text-gray-500" />
-        </Button>
+        
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="rounded-full w-8 h-8 p-0"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreHorizontal className="h-4 w-4 text-gray-500" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem 
+              onClick={(e) => {
+                e.stopPropagation()
+                onScheduleMeeting(contact)
+              }}
+            >
+              <Calendar className="mr-2 h-4 w-4" />
+              Schedule a meeting
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={(e) => {
+                e.stopPropagation()
+                onToggleFavorite(contact.id)
+              }}
+            >
+              <Star className={`mr-2 h-4 w-4 ${contact.isFavorite ? 'fill-yellow-400 text-yellow-400' : ''}`} />
+              {contact.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem 
+              onClick={(e) => {
+                e.stopPropagation()
+                onUpdate(contact)
+              }}
+            >
+              <Pencil className="mr-2 h-4 w-4" />
+              Update
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={(e) => {
+                e.stopPropagation()
+                onDelete(contact.id)
+              }}
+              className="text-red-600 focus:text-red-600"
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   )
-} 
+}
