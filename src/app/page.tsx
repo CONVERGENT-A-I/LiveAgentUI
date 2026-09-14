@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { CallBannerProvider } from '@/contexts/CallBannerContext'
 import { useCallBanner } from '@/contexts/CallBannerContext'
+import { ScheduleMeetingModal } from '@/components/schedule-meeting-modal'
 
 interface Meeting {
   startTime: string
@@ -56,6 +57,7 @@ const callLogs = [
 
 function HomeContent() {
   const { showCallBanner, phoneNumber, setShowCallBanner } = useCallBanner()
+  const [showScheduleMeeting, setShowScheduleMeeting] = useState(false)
 
   const handleStartMeeting = () => {
     setShowCallBanner(true)
@@ -73,6 +75,12 @@ function HomeContent() {
 
   return (
     <div className="flex-1 max-w-[1540px] mx-auto">
+      {/* Schedule Meeting Modal */}
+      <ScheduleMeetingModal
+        open={showScheduleMeeting}
+        onOpenChange={setShowScheduleMeeting}
+      />
+
       {showCallBanner && (
         <CallBanner
           phoneNumber={phoneNumber || "+1 123 123 1234"}
@@ -103,6 +111,7 @@ function HomeContent() {
           <Button
             className="flex items-center justify-between p-4 sm:p-6 bg-white text-[#2B4465] rounded-lg hover:bg-gray-50"
             variant="ghost"
+            onClick={() => setShowScheduleMeeting(true)}
           >
             <div className="flex items-center">
               <Calendar className="h-6 w-6 mr-3" />

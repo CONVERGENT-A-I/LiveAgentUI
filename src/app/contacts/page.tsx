@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import { useCallBanner } from '@/contexts/CallBannerContext'
 import { AddContactModal } from '@/components/add-contact-modal'
+import { ScheduleMeetingModal } from '@/components/schedule-meeting-modal'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -270,6 +271,8 @@ export default function ContactsPage() {
   const [deleteContactId, setDeleteContactId] = useState<string | null>(null)
   const [editingContact, setEditingContact] = useState<Contact | null>(null)
   const [expandedBranches, setExpandedBranches] = useState<Record<string, boolean>>({})
+  const [showScheduleMeeting, setShowScheduleMeeting] = useState(false)
+  const [meetingContact, setMeetingContact] = useState<Contact | null>(null)
   const { setShowCallBanner, setPhoneNumber } = useCallBanner()
 
   const handleCallClick = (contact: Contact | NotaryContact) => {
@@ -303,9 +306,8 @@ export default function ContactsPage() {
   }
 
   const handleScheduleMeeting = (contact: Contact) => {
-    // Placeholder for schedule meeting functionality
-    console.log('Schedule meeting with:', contact.name)
-    alert(`Schedule meeting feature coming soon!\nContact: ${contact.name}`)
+    setMeetingContact(contact)
+    setShowScheduleMeeting(true)
   }
 
   const toggleBranch = (branchId: string) => {
@@ -639,6 +641,14 @@ export default function ContactsPage() {
       <AddContactModal 
         open={showAddContactModal} 
         onOpenChange={setShowAddContactModal}
+      />
+
+      {/* Schedule Meeting Modal */}
+      <ScheduleMeetingModal
+        open={showScheduleMeeting}
+        onOpenChange={setShowScheduleMeeting}
+        preselectedContact={meetingContact || undefined}
+        allContacts={contacts}
       />
 
       {/* Delete Confirmation Dialog */}
