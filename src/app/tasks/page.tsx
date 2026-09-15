@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import Image from 'next/image'
+import { AddTaskModal, TaskFormData } from '@/components/add-task-modal'
 
 interface Task {
   id: string
@@ -109,6 +110,8 @@ const tasks: Task[] = [
 
 export default function TasksPage() {
   const router = useRouter()
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [tasksList, setTasksList] = useState<Task[]>(tasks)
   const [filters, setFilters] = useState({
     title: '',
     address: '',
@@ -122,11 +125,41 @@ export default function TasksPage() {
 
   // Unique values für Filter-Dropdowns
   const uniqueValues = {
-    status: [...new Set(tasks.map(task => task.status))],
-    assignees: [...new Set(tasks.map(task => task.assignee.name))]
+    status: [...new Set(tasksList.map(task => task.status))],
+    assignees: [...new Set(tasksList.map(task => task.assignee.name))]
   }
 
-  const filteredTasks = tasks.filter(task => {
+  const handleAddTask = (newTask: TaskFormData) => {
+    const task: Task = {
+      id: String(tasksList.length + 1),
+      title: newTask.title,
+      address: newTask.address,
+      ulad: newTask.ulad,
+      loanNumber: newTask.loanNumber,
+      assignee: {
+        name: newTask.assignee,
+        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${newTask.assignee}`
+      },
+      status: newTask.status,
+      progress: 0,
+      applicationInitiatedDate: new Date(newTask.applicationInitiatedDate).toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      }),
+      forecastingClosingDate: new Date(newTask.forecastingClosingDate).toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      })
+    }
+    setTasksList(prev => [task, ...prev])
+    console.log('New task added:', task)
+  }
+
+  const filteredTasks = tasksList.filter(task => {
     return (
       (!filters.title || task.title.toLowerCase().includes(filters.title.toLowerCase())) &&
       (!filters.address || task.address.toLowerCase().includes(filters.address.toLowerCase())) &&
@@ -154,6 +187,12 @@ export default function TasksPage() {
 
   return (
     <div className="flex-1 bg-gray-50">
+      <AddTaskModal 
+        open={showAddModal} 
+        onOpenChange={setShowAddModal}
+        onSave={handleAddTask}
+      />
+      
       {/* Header */}
       <div className="border-b bg-white">
         <div className="flex items-center justify-between px-6 py-4">
@@ -167,7 +206,7 @@ export default function TasksPage() {
             <Button variant="outline" onClick={clearFilters}>
               Clear Filters
             </Button>
-            <Button>Add New</Button>
+            <Button onClick={() => setShowAddModal(true)}>Add New</Button>
           </div>
         </div>
       </div>

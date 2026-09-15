@@ -3,6 +3,8 @@
 import { Search, Plus, Filter, ArrowUpRight, Clock, BarChart2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
+import { useState } from 'react'
+import { AddLeadModal, LeadFormData } from '@/components/add-lead-modal'
 
 interface Lead {
   name: string
@@ -52,8 +54,42 @@ const stats = [
 ]
 
 export default function CRMPage() {
+  const [searchQuery, setSearchQuery] = useState('')
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [leadsList, setLeadsList] = useState<Lead[]>(leads)
+
+  const handleAddLead = (newLead: LeadFormData) => {
+    const lead: Lead = {
+      name: newLead.name,
+      email: newLead.email,
+      phone: newLead.phone,
+      status: newLead.status,
+      source: newLead.source,
+      lastContact: 'Just now',
+      avatar: `https://picsum.photos/id/${Math.floor(Math.random() * 1000)}/40/40`
+    }
+    setLeadsList(prev => [lead, ...prev])
+    console.log('New lead added:', lead)
+  }
+
+  const filteredLeads = leadsList.filter(lead => {
+    const searchLower = searchQuery.toLowerCase()
+    return (
+      lead.name.toLowerCase().includes(searchLower) ||
+      lead.email.toLowerCase().includes(searchLower) ||
+      lead.phone.includes(searchQuery) ||
+      lead.status.toLowerCase().includes(searchLower) ||
+      lead.source.toLowerCase().includes(searchLower)
+    )
+  })
   return (
     <div className="flex h-full">
+      <AddLeadModal 
+        open={showAddModal} 
+        onOpenChange={setShowAddModal}
+        onSave={handleAddLead}
+      />
+      
       <div className="flex-1 bg-white overflow-y-auto">
         {/* Neuer Header-Bereich, angelehnt an Contacts */}
         <div className="border-b border-gray-200">
@@ -61,14 +97,13 @@ export default function CRMPage() {
             <div className="flex justify-between items-center mb-4">
               <div>
                 <h1 className="text-2xl font-semibold text-gray-900">CRM</h1>
-                <p className="text-sm text-gray-500">{leads.length} leads</p>
+                <p className="text-sm text-gray-500">{filteredLeads.length} leads</p>
               </div>
               <div className="flex space-x-2">
-                <Button variant="outline" className="flex items-center space-x-2">
-                  <Filter className="h-4 w-4" />
-                  <span>Filter</span>
-                </Button>
-                <Button className="flex items-center space-x-2">
+                <Button 
+                  className="flex items-center space-x-2"
+                  onClick={() => setShowAddModal(true)}
+                >
                   <Plus className="h-4 w-4" />
                   <span>Add Lead</span>
                 </Button>
@@ -81,6 +116,8 @@ export default function CRMPage() {
               <input
                 type="text"
                 placeholder="Search leads..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -135,7 +172,18 @@ export default function CRMPage() {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {leads.map((lead, index) => (
+                  {filteredLeads.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-6 py-8 text-center">
+                        <div className="flex flex-col items-center justify-center">
+                          <Search className="h-12 w-12 text-gray-300 mb-3" />
+                          <p className="text-gray-500">No leads found matching "{searchQuery}"</p>
+                          <p className="text-sm text-gray-400 mt-1">Try adjusting your search</p>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredLeads.map((lead, index) => (
                     <tr key={index} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
@@ -174,7 +222,8 @@ export default function CRMPage() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  ))
+                  )}
                 </tbody>
               </table>
             </div>
