@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { use, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ArrowLeft, Upload, MoreVertical, X, Cloud, Box, BoxIcon, HardDrive } from 'lucide-react'
@@ -26,12 +26,13 @@ interface Participant {
 }
 
 interface PageProps {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 export default function ESignDetailPage({ params }: PageProps) {
+  const { id } = use(params)
   const [files, setFiles] = useState<File[]>([])
   const [signingOrder, setSigningOrder] = useState(false)
   const [participants, setParticipants] = useState<Participant[]>([
@@ -95,7 +96,7 @@ export default function ESignDetailPage({ params }: PageProps) {
             <div className="text-sm text-gray-500 flex items-center space-x-2">
               <span>eSign</span>
               <ArrowLeft className="h-4 w-4 rotate-180" />
-              <span>Document {params.id}</span>
+              <span>Document {id}</span>
             </div>
           </div>
         </div>
@@ -123,7 +124,7 @@ export default function ESignDetailPage({ params }: PageProps) {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="text-sm text-gray-600">Document ID</label>
-                      <Input value={params.id} readOnly />
+                      <Input value={id} readOnly />
                     </div>
                     <div>
                       <label className="text-sm text-gray-600">Status</label>

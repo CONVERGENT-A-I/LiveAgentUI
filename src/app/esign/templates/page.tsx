@@ -1,11 +1,30 @@
 'use client'
 
-import { Search, FileText, MoreHorizontal, Plus, Filter, ChevronDown, Check } from 'lucide-react'
+import { Search, FileText, MoreHorizontal, Plus, Filter, ChevronDown, Check, Edit, Archive, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import { useState } from 'react'
+import { CreateTemplateModal } from '@/components/create-template-modal'
+import { TemplatePreviewModal } from '@/components/template-preview-modal'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 interface Template {
+  id: string
   name: string
   documents: number
   signers: number
@@ -18,6 +37,7 @@ interface Template {
 
 const templates: Template[] = [
   {
+    id: '1',
     name: 'Template Name',
     documents: 4,
     signers: 3,
@@ -29,6 +49,7 @@ const templates: Template[] = [
     hasMore: true
   },
   {
+    id: '2',
     name: 'Template Name',
     documents: 1,
     signers: 1,
@@ -37,6 +58,7 @@ const templates: Template[] = [
     ]
   },
   {
+    id: '3',
     name: 'Template Name',
     documents: 4,
     signers: 3,
@@ -67,6 +89,13 @@ export default function TemplatesPage() {
   const [showFilters, setShowFilters] = useState(false)
   const [showStatusFilter, setShowStatusFilter] = useState(false)
   const [selectedStatuses, setSelectedStatuses] = useState<Status[]>([])
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [showPreviewModal, setShowPreviewModal] = useState(false)
+  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null)
+  const [showArchiveDialog, setShowArchiveDialog] = useState(false)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [templateToArchive, setTemplateToArchive] = useState<Template | null>(null)
+  const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null)
 
   const toggleStatus = (status: Status) => {
     setSelectedStatuses(prev => {
@@ -81,6 +110,46 @@ export default function TemplatesPage() {
 
   const clearFilters = () => {
     setSelectedStatuses([])
+  }
+
+  const handleCardClick = (template: Template) => {
+    setSelectedTemplate(template)
+    setShowPreviewModal(true)
+  }
+
+  const handleEdit = (template: Template) => {
+    // For now, open create modal - in real app would populate with template data
+    setShowCreateModal(true)
+    setShowPreviewModal(false)
+  }
+
+  const handleArchive = (template: Template) => {
+    setTemplateToArchive(template)
+    setShowArchiveDialog(true)
+    setShowPreviewModal(false)
+  }
+
+  const handleDelete = (template: Template) => {
+    setTemplateToDelete(template)
+    setShowDeleteDialog(true)
+  }
+
+  const confirmArchive = () => {
+    if (templateToArchive) {
+      console.log('Archiving template:', templateToArchive.id)
+      // In real app: call API to archive template
+      setShowArchiveDialog(false)
+      setTemplateToArchive(null)
+    }
+  }
+
+  const confirmDelete = () => {
+    if (templateToDelete) {
+      console.log('Deleting template:', templateToDelete.id)
+      // In real app: call API to delete template
+      setShowDeleteDialog(false)
+      setTemplateToDelete(null)
+    }
   }
 
   const filteredTemplates = templates.filter(template => {
@@ -99,8 +168,129 @@ export default function TemplatesPage() {
     return matchesSearch && matchesStatus
   })
 
+  const TemplateCard = ({ template }: { template: Template }) => (
+    <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+      <div className="flex justify-between items-start mb-4">
+        <div 
+          className="flex items-center flex-1 cursor-pointer"
+          onClick={() => handleCardClick(template)}
+        >
+          <div className="p-2 bg-gray-50 rounded-lg">
+            <FileText className="h-5 w-5 text-gray-600" />
+          </div>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button 
+              className="text-gray-400 hover:text-gray-600"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreHorizontal className="h-5 w-5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem onClick={() => handleEdit(template)}>
+              <Edit className="h-4 w-4 mr-2" />
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleArchive(template)}>
+              <Archive className="h-4 w-4 mr-2" />
+              Archive
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={() => handleDelete(template)}
+              className="text-red-600 focus:text-red-600"
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <div 
+        className="cursor-pointer"
+        onClick={() => handleCardClick(template)}
+      >
+        <h3 className="text-sm font-medium text-gray-900 mb-1 hover:text-blue-600">{template.name}</h3>
+        <div className="text-xs text-gray-500 mb-4">
+          {template.documents} Document • {template.signers} Signers
+        </div>
+        <div className="flex items-center">
+          <div className="flex -space-x-2">
+            {template.assignees.map((assignee, idx) => (
+              <div key={idx} className="relative">
+                <Image
+                  src={assignee.avatar}
+                  alt={assignee.name}
+                  width={24}
+                  height={24}
+                  className="rounded-full border-2 border-white ring-2 ring-gray-50"
+                />
+              </div>
+            ))}
+          </div>
+          {template.hasMore && (
+            <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">+22</span>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+
   return (
     <div className="flex-1">
+      <CreateTemplateModal 
+        open={showCreateModal} 
+        onOpenChange={setShowCreateModal} 
+      />
+
+      {selectedTemplate && (
+        <TemplatePreviewModal
+          open={showPreviewModal}
+          onOpenChange={setShowPreviewModal}
+          template={selectedTemplate}
+          onEdit={() => handleEdit(selectedTemplate)}
+          onArchive={() => handleArchive(selectedTemplate)}
+        />
+      )}
+
+      {/* Archive Confirmation Dialog */}
+      <AlertDialog open={showArchiveDialog} onOpenChange={setShowArchiveDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Archive Template</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to archive this template? You can restore it later from the archived templates section.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmArchive}>Archive</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Template</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to permanently delete this template? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmDelete}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      
       <div className="border-b border-gray-200">
         <div className="px-6 py-4">
           <div className="flex justify-between items-center mb-4">
@@ -109,7 +299,10 @@ export default function TemplatesPage() {
               <p className="text-sm text-gray-500">Create and manage templates</p>
             </div>
             <div className="flex space-x-2">
-              <Button className="flex items-center space-x-2">
+              <Button 
+                className="flex items-center space-x-2"
+                onClick={() => setShowCreateModal(true)}
+              >
                 <Plus className="h-4 w-4" />
                 <span>Create New Template</span>
               </Button>
@@ -220,41 +413,8 @@ export default function TemplatesPage() {
           <h2 className="text-sm font-medium text-gray-500">Drafts</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {filteredTemplates.map((template, index) => (
-            <div key={index} className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex items-center">
-                  <div className="p-2 bg-gray-50 rounded-lg">
-                    <FileText className="h-5 w-5 text-gray-600" />
-                  </div>
-                </div>
-                <button className="text-gray-400 hover:text-gray-600">
-                  <MoreHorizontal className="h-5 w-5" />
-                </button>
-              </div>
-              <h3 className="text-sm font-medium text-gray-900 mb-1 hover:text-blue-600">{template.name}</h3>
-              <div className="text-xs text-gray-500 mb-4">
-                {template.documents} Document • {template.signers} Signers
-              </div>
-              <div className="flex items-center">
-                <div className="flex -space-x-2">
-                  {template.assignees.map((assignee, idx) => (
-                    <div key={idx} className="relative">
-                      <Image
-                        src={assignee.avatar}
-                        alt={assignee.name}
-                        width={24}
-                        height={24}
-                        className="rounded-full border-2 border-white ring-2 ring-gray-50"
-                      />
-                    </div>
-                  ))}
-                </div>
-                {template.hasMore && (
-                  <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">+22</span>
-                )}
-              </div>
-            </div>
+          {filteredTemplates.map((template) => (
+            <TemplateCard key={template.id} template={template} />
           ))}
         </div>
 
@@ -264,41 +424,8 @@ export default function TemplatesPage() {
             <h2 className="text-sm font-medium text-gray-500">A</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {templates.map((template, index) => (
-              <div key={`a-${index}`} className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex items-center">
-                    <div className="p-2 bg-gray-50 rounded-lg">
-                      <FileText className="h-5 w-5 text-gray-600" />
-                    </div>
-                  </div>
-                  <button className="text-gray-400 hover:text-gray-600">
-                    <MoreHorizontal className="h-5 w-5" />
-                  </button>
-                </div>
-                <h3 className="text-sm font-medium text-gray-900 mb-1 hover:text-blue-600">{template.name}</h3>
-                <div className="text-xs text-gray-500 mb-4">
-                  {template.documents} Document • {template.signers} Signers
-                </div>
-                <div className="flex items-center">
-                  <div className="flex -space-x-2">
-                    {template.assignees.map((assignee, idx) => (
-                      <div key={idx} className="relative">
-                        <Image
-                          src={assignee.avatar}
-                          alt={assignee.name}
-                          width={24}
-                          height={24}
-                          className="rounded-full border-2 border-white ring-2 ring-gray-50"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  {template.hasMore && (
-                    <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">+22</span>
-                  )}
-                </div>
-              </div>
+            {templates.map((template) => (
+              <TemplateCard key={`a-${template.id}`} template={template} />
             ))}
           </div>
         </div>
@@ -308,41 +435,8 @@ export default function TemplatesPage() {
             <h2 className="text-sm font-medium text-gray-500">B</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {templates.slice(0, 2).map((template, index) => (
-              <div key={`b-${index}`} className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex items-center">
-                    <div className="p-2 bg-gray-50 rounded-lg">
-                      <FileText className="h-5 w-5 text-gray-600" />
-                    </div>
-                  </div>
-                  <button className="text-gray-400 hover:text-gray-600">
-                    <MoreHorizontal className="h-5 w-5" />
-                  </button>
-                </div>
-                <h3 className="text-sm font-medium text-gray-900 mb-1 hover:text-blue-600">{template.name}</h3>
-                <div className="text-xs text-gray-500 mb-4">
-                  {template.documents} Document • {template.signers} Signers
-                </div>
-                <div className="flex items-center">
-                  <div className="flex -space-x-2">
-                    {template.assignees.map((assignee, idx) => (
-                      <div key={idx} className="relative">
-                        <Image
-                          src={assignee.avatar}
-                          alt={assignee.name}
-                          width={24}
-                          height={24}
-                          className="rounded-full border-2 border-white ring-2 ring-gray-50"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  {template.hasMore && (
-                    <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">+22</span>
-                  )}
-                </div>
-              </div>
+            {templates.slice(0, 2).map((template) => (
+              <TemplateCard key={`b-${template.id}`} template={template} />
             ))}
           </div>
         </div>

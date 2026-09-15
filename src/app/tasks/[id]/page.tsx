@@ -1,11 +1,11 @@
 'use client'
 
+import { use, useState } from 'react'
 import { ArrowLeft, Calendar, FileText, MoreHorizontal, Upload, Check, X, MessageSquare, Paperclip, Phone, Video, Send } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { FaGoogleDrive, FaDropbox, FaMicrosoft, FaEvernote } from 'react-icons/fa'
-import { useState } from 'react'
 import { TaskTabs } from '../components/TaskTabs'
 import { ProvidersTab } from '../components/ProvidersTab'
 
@@ -218,7 +218,14 @@ const providers = {
   ]
 }
 
-export default function TaskDetailPage({ params }: { params: { id: string } }) {
+interface PageProps {
+  params: Promise<{
+    id: string
+  }>
+}
+
+export default function TaskDetailPage({ params }: PageProps) {
+  const { id } = use(params)
   const [activeTab, setActiveTab] = useState<'activity' | 'providers' | 'documents'>('providers')
 
   return (
