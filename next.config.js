@@ -27,7 +27,18 @@ const nextConfig = {
     // your project has type errors.
     // !! WARN !!
     ignoreBuildErrors: true,
-  }
+  },
+  // Fix for ChunkLoadError timeout issue
+  webpack: (config, { dev }) => {
+    if (dev) {
+      // Increase timeout for chunk loading in development
+      config.output = {
+        ...config.output,
+        chunkLoadTimeout: 300000, // 5 minutes instead of default 2 minutes
+      }
+    }
+    return config
+  },
 }
 
 module.exports = nextConfig 
