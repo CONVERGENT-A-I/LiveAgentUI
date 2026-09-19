@@ -6,6 +6,7 @@ import ChatDrawer from '@/components/chat-drawer'
 import { NotificationCenter } from '@/components/notification-center'
 import { Home, Users, Phone, FileText, Database, CheckSquare, List, Bell, ChevronDown, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { CallBannerProvider, useCallBanner } from '@/contexts/CallBannerContext'
 import { CallBanner } from '@/components/call-banner'
 import { ChatProvider } from '@/contexts/ChatContext'
@@ -33,6 +34,19 @@ const navItems = [
 function LayoutContent({ children }: { children: React.ReactNode }) {
   const { showCallBanner, phoneNumber, setShowCallBanner } = useCallBanner()
   const [isTasksOpen, setIsTasksOpen] = useState(true)
+  const pathname = usePathname()
+  
+  // Check if we're on the meeting page
+  const isMeetingPage = pathname === '/meeting'
+
+  // If on meeting page, render without sidebar and chat drawer
+  if (isMeetingPage) {
+    return (
+      <div className="min-h-screen">
+        {children}
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen flex">

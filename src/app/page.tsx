@@ -60,7 +60,8 @@ function HomeContent() {
   const [showScheduleMeeting, setShowScheduleMeeting] = useState(false)
 
   const handleStartMeeting = () => {
-    setShowCallBanner(true)
+    // Navigate to meeting room
+    window.location.href = '/meeting'
   }
 
   const handleAcceptCall = () => {
