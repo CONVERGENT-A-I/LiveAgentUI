@@ -10,71 +10,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useMeeting } from '@/contexts/MeetingContext'
 
 interface ParticipantsPanelProps {
   onClose: () => void
 }
 
-interface Participant {
-  id: string
-  name: string
-  avatar?: string
-  status: 'active' | 'waiting' | 'connecting'
-  isMuted?: boolean
-  isVideoOff?: boolean
-  isHost?: boolean
-}
-
-// Mock participants data
-const mockParticipants: Participant[] = [
-  {
-    id: '1',
-    name: 'Antony Wiliam',
-    avatar: 'https://i.pravatar.cc/150?img=11',
-    status: 'active',
-    isMuted: false,
-    isVideoOff: false,
-    isHost: true
-  },
-  {
-    id: '2',
-    name: 'Andrew Waal',
-    avatar: 'https://i.pravatar.cc/150?img=12',
-    status: 'active',
-    isMuted: true,
-    isVideoOff: false
-  },
-  {
-    id: '3',
-    name: 'Linda Khoury',
-    avatar: 'https://i.pravatar.cc/150?img=9',
-    status: 'waiting',
-    isMuted: false,
-    isVideoOff: false
-  },
-  {
-    id: '4',
-    name: 'Chaya Patrik',
-    avatar: 'https://i.pravatar.cc/150?img=10',
-    status: 'waiting',
-    isMuted: false,
-    isVideoOff: false
-  },
-  {
-    id: '5',
-    name: 'Barry Wiliam',
-    avatar: 'https://i.pravatar.cc/150?img=13',
-    status: 'waiting',
-    isMuted: false,
-    isVideoOff: false
-  }
-]
-
 export function ParticipantsPanel({ onClose }: ParticipantsPanelProps) {
-  const [participants] = useState<Participant[]>(mockParticipants)
-
-  const activeParticipants = participants.filter(p => p.status === 'active')
-  const waitingParticipants = participants.filter(p => p.status === 'waiting')
+  const { 
+    participants, 
+    activeParticipants, 
+    waitingParticipants, 
+    admitParticipant,
+    pinParticipant,
+    removeParticipant,
+    pinnedParticipantId
+  } = useMeeting()
 
   return (
     <div className="flex flex-col h-full bg-[#0F1419]">
@@ -138,35 +89,36 @@ export function ParticipantsPanel({ onClose }: ParticipantsPanelProps) {
                       )}
                     </div>
                   </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity hover:bg-gray-700"
-                      >
-                        <MoreVertical className="w-4 h-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="bg-gray-800 border-gray-700">
-                      <DropdownMenuItem className="text-white hover:bg-gray-700">
-                        Pin video
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="text-white hover:bg-gray-700">
-                        Send message
-                      </DropdownMenuItem>
-                      {!participant.isHost && (
-                        <>
-                          <DropdownMenuItem className="text-white hover:bg-gray-700">
-                            Make host
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="text-red-500 hover:bg-gray-700">
-                            Remove
-                          </DropdownMenuItem>
-                        </>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  {!participant.isHost && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="opacity-0 group-hover:opacity-100 transition-opacity hover:bg-gray-700"
+                        >
+                          <MoreVertical className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="bg-gray-800 border-gray-700">
+                        <DropdownMenuItem 
+                          className="text-white hover:bg-gray-700 cursor-pointer"
+                          onClick={() => pinParticipant(participant.id)}
+                        >
+                          {pinnedParticipantId === participant.id ? 'Unpin video' : 'Pin video'}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-white hover:bg-gray-700 cursor-not-allowed opacity-50">
+                          Make host
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          className="text-red-500 hover:bg-gray-700 cursor-pointer"
+                          onClick={() => removeParticipant(participant.id)}
+                        >
+                          Remove
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </div>
               ))}
             </div>
@@ -203,6 +155,7 @@ export function ParticipantsPanel({ onClose }: ParticipantsPanelProps) {
                   </div>
                   <Button
                     size="sm"
+                    onClick={() => admitParticipant(participant.id)}
                     className="bg-blue-600 hover:bg-blue-700 text-xs"
                   >
                     Admit
