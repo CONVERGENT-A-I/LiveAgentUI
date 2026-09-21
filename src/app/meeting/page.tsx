@@ -35,11 +35,17 @@ import { MeetingProvider, useMeeting } from '@/contexts/MeetingContext'
 
 // Helper function to get initials from name
 const getInitials = (name: string) => {
-  const words = name.split(' ')
-  if (words.length >= 2) {
-    return (words[0][0] + words[words.length - 1][0]).toUpperCase()
+  const words = name.trim().split(' ').filter(word => word.length > 0)
+  
+  if (words.length === 0) {
+    return '??' // Fallback for empty name
+  } else if (words.length === 1) {
+    // Single word: first 2 letters
+    return words[0].slice(0, 2).toUpperCase()
+  } else {
+    // 2+ words: initials of first 2 words
+    return (words[0][0] + words[1][0]).toUpperCase()
   }
-  return name.slice(0, 2).toUpperCase()
 }
 
 // Helper function to display name with (You) for host

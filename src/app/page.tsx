@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { CallBanner } from '@/components/call-banner'
 import { Button } from '@/components/ui/button'
 import { Card } from "@/components/ui/card"
@@ -56,6 +57,7 @@ const callLogs = [
 ]
 
 function HomeContent() {
+  const router = useRouter()
   const { showCallBanner, phoneNumber, setShowCallBanner } = useCallBanner()
   const [showScheduleMeeting, setShowScheduleMeeting] = useState(false)
 
@@ -210,7 +212,11 @@ function HomeContent() {
                   </div>
                   <div className="flex space-x-1 sm:space-x-2">
                     {meeting.isStarting && (
-                      <Button size="sm" className="bg-red-500 hover:bg-red-600 text-white text-xs sm:text-sm">
+                      <Button 
+                        size="sm" 
+                        className="bg-red-500 hover:bg-red-600 text-white text-xs sm:text-sm"
+                        onClick={() => router.push('/meeting/join')}
+                      >
                         Connect
                       </Button>
                     )}
