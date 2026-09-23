@@ -58,7 +58,7 @@ interface ScheduleMeetingModalProps {
 }
 
 const generateMeetingId = () => {
-  return `WM-${Math.floor(Math.random() * 900000) + 100000}-HB`
+  return `CAI-${Math.floor(Math.random() * 900000) + 100000}-HB`
 }
 
 const timeSlots = Array.from({ length: 48 }, (_, i) => {
@@ -75,7 +75,7 @@ export function ScheduleMeetingModal({
   preselectedContact,
   allContacts = []
 }: ScheduleMeetingModalProps) {
-  const [meetingTitle, setMeetingTitle] = useState('WarpMe Meeting')
+  const [meetingTitle, setMeetingTitle] = useState('ConvergentAI Meeting')
   const [meetingId] = useState(generateMeetingId())
   const [selectedDate, setSelectedDate] = useState<Date>()
   const [startTime, setStartTime] = useState('11:00 AM')

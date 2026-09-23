@@ -1,6 +1,6 @@
-# Solution App
+# ConvergentAI
 
-Solution App is a comprehensive business productivity platform built with Next.js, designed to streamline workflows for financial services professionals. The application integrates communication tools, task management, CRM functionality, document signing, and more in a unified interface.
+ConvergentAI is a comprehensive business productivity platform built with Next.js, designed to streamline workflows for financial services professionals. The application integrates communication tools, task management, CRM functionality, document signing, and more in a unified interface.
 
 ## Features
 

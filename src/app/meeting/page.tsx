@@ -56,14 +56,14 @@ const getDisplayName = (participant: { name: string; isHost?: boolean }) => {
 // Animation variants
 const videoTileVariants = {
   initial: { opacity: 0, scale: 0.9 },
-  animate: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: 'easeOut' } },
-  exit: { opacity: 0, scale: 0.95, transition: { duration: 0.3, ease: 'easeIn' } }
+  animate: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: 'easeOut' as const } },
+  exit: { opacity: 0, scale: 0.95, transition: { duration: 0.3, ease: 'easeIn' as const } }
 }
 
 const pinTransitionVariants = {
   pinned: { 
     scale: [1, 1.05, 1], 
-    transition: { duration: 0.5, ease: 'easeInOut' } 
+    transition: { duration: 0.5, ease: 'easeInOut' as const } 
   }
 }
 
@@ -85,7 +85,7 @@ function MeetingContent() {
   const [showInvitePanel, setShowInvitePanel] = useState(true)
   const [showParticipants, setShowParticipants] = useState(false)
   const [showChat, setShowChat] = useState(false)
-  const [meetingLink] = useState('https://meeting.wrapme.com/23HjQK3')
+  const [meetingLink] = useState('https://meeting.convergentai.com/23HjQK3')
   const [linkCopied, setLinkCopied] = useState(false)
   const [pinAnimationKey, setPinAnimationKey] = useState(0)
 
@@ -112,11 +112,19 @@ function MeetingContent() {
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800">
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <div className="text-xl font-bold text-blue-500">WM</div>
+          <div className="flex items-center gap-3">
+            <Image
+              src="/ConvergentAI_logo_package/ConvergentAI_primary_logo_reverse.svg"
+              alt="ConvergentAI"
+              width={172}
+              height={28}
+              priority
+              className="h-7 w-auto object-contain"
+            />
+            <div className="h-5 w-px bg-gray-700 mx-1" />
             <div>
               <div className="text-sm font-medium">Quick Catchup</div>
-              <div className="text-xs text-gray-400">ID: WM-1223-HB</div>
+              <div className="text-xs text-gray-400">ID: CAI-1223-HB</div>
             </div>
           </div>
           <div className="flex items-center gap-1 px-2 py-1 bg-gray-800 rounded text-xs">

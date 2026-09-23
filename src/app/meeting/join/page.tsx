@@ -67,10 +67,14 @@ export default function MeetingJoinPage() {
     <div className="min-h-screen bg-[#0A0E1A] text-white flex flex-col">
       {/* Header */}
       <div className="px-6 py-4 border-b border-gray-800">
-        <div className="flex items-center gap-2">
-          <div className="text-2xl font-bold text-blue-500">WM</div>
-          <div className="text-xl font-semibold">WARP ME</div>
-        </div>
+        <Image
+          src="/ConvergentAI_logo_package/ConvergentAI_primary_logo_reverse.svg"
+          alt="ConvergentAI"
+          width={197}
+          height={32}
+          priority
+          className="h-8 w-auto object-contain"
+        />
       </div>
 
       {/* Waiting Banner - Show only in waiting step, right below header */}
@@ -125,7 +129,7 @@ export default function MeetingJoinPage() {
                 </Button>
 
                 <p className="text-xs text-center text-gray-500 mt-4">
-                  By continuing I agree to WarpMe's{' '}
+                  By continuing I agree to ConvergentAI's{' '}
                   <a href="#" className="text-blue-600 hover:underline">
                     Terms of service
                   </a>{' '}
@@ -149,7 +153,7 @@ export default function MeetingJoinPage() {
               <h2 className="text-2xl font-bold mb-2">Check Browser Permissions</h2>
               <p className="text-sm text-gray-600 mb-6">
                 If you see a popup asking for permission to use these devices, make sure to
-                allow access to WarpMe.
+                allow access to ConvergentAI.
               </p>
 
               <div className="grid grid-cols-2 gap-6">
@@ -160,7 +164,7 @@ export default function MeetingJoinPage() {
                       <div className="flex items-center gap-2 text-sm text-gray-600">
                         <Mic className="w-4 h-4" />
                         <Video className="w-4 h-4" />
-                        <span>warpme.com wants to use your camera and microphone</span>
+                        <span>convergentai.com wants to use your camera and microphone</span>
                       </div>
                       <button className="text-gray-400">×</button>
                     </div>
@@ -179,7 +183,7 @@ export default function MeetingJoinPage() {
                   </div>
 
                   <p className="text-xs text-gray-600">
-                    WarpMe will only have access to your devices while this page is open and
+                    ConvergentAI will only have access to your devices while this page is open and
                     you are in a call.
                   </p>
                 </div>
@@ -415,7 +419,7 @@ export default function MeetingJoinPage() {
       {currentStep !== 'waiting' && (
         <div className="px-6 py-4 border-t border-gray-800 text-center">
           <p className="text-xs text-gray-500">
-            WarpMe © 2022 All Rights Reserved |{' '}
+            ConvergentAI © 2026 All Rights Reserved |{' '}
             <a href="#" className="hover:text-gray-400">
               Terms of service
             </a>{' '}

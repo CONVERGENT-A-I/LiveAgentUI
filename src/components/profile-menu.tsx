@@ -25,7 +25,7 @@ const statusOptions = [
 ]
 
 const followMeOptions = [
-  'https://solutionapp/123',
+  'https://convergentai.com/123',
   'MN09121332423',
   '+1-123-1231234'
 ]
