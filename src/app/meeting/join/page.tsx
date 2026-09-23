@@ -193,10 +193,12 @@ export default function MeetingJoinPage() {
                   <div className="aspect-video bg-gray-900 rounded-lg flex items-center justify-center relative overflow-hidden">
                     {cameraAllowed ? (
                       isVideoOn ? (
-                        <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center relative">
-                          <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
-                          <div className="text-6xl opacity-30">👤</div>
-                        </div>
+                        <Image
+                          src="/c8271df20b8bdaa77e6664ac65e7b9b739088396 (1).png"
+                          alt="Camera preview"
+                          fill
+                          className="object-cover"
+                        />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
                           <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
@@ -254,10 +256,12 @@ export default function MeetingJoinPage() {
               {/* Video Preview */}
               <div className="aspect-video bg-gray-900 rounded-lg mb-6 relative overflow-hidden">
                 {isVideoOn ? (
-                  <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center relative">
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
-                    <div className="text-8xl opacity-30">👤</div>
-                  </div>
+                  <Image
+                    src="/c8271df20b8bdaa77e6664ac65e7b9b739088396 (1).png"
+                    alt="Camera preview"
+                    fill
+                    className="object-cover"
+                  />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
                     <div className="w-48 h-48 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
@@ -370,22 +374,25 @@ export default function MeetingJoinPage() {
                 transition={{ duration: 0.3 }}
                 className="relative bg-gray-900 rounded-lg overflow-hidden shadow-2xl aspect-video"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                  {isVideoOn ? (
-                    <div className="w-full h-full relative">
-                      <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="text-9xl opacity-30">👤</div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="w-[150px] h-[150px] rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
+                {isVideoOn ? (
+                  /* Video ON: 8th local image fills full tile */
+                  <Image
+                    src="/c8271df20b8bdaa77e6664ac65e7b9b739088396 (1).png"
+                    alt="Your camera"
+                    fill
+                    className="object-cover"
+                  />
+                ) : (
+                  /* Video OFF: dark bg + centered initials circle */
+                  <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
+                    <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20" />
+                    <div className="w-[150px] h-[150px] rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center relative z-10">
                       <span className="text-5xl font-semibold text-white">
                         {getInitials(userName)}
                       </span>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {/* Status Indicators - Top Left */}
                 <div className="absolute top-4 left-4 flex items-center gap-2">

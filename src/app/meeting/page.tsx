@@ -183,32 +183,43 @@ function MeetingContent() {
                   exit="exit"
                   className="relative w-full max-w-4xl aspect-video bg-gray-900 rounded-lg overflow-hidden shadow-2xl"
                 >
-              <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                <div className="w-full h-full relative">
+              {activeParticipants[0].isVideoOff ? (
+                /* Video OFF: dark bg + centered circle avatar */
+                <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
                   <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
                   <div className="absolute inset-0 flex items-center justify-center">
-                    {activeParticipants[0].isVideoOff ? (
-                      activeParticipants[0].avatar ? (
-                        <Image
-                          src={activeParticipants[0].avatar}
-                          alt={activeParticipants[0].name}
-                          width={200}
-                          height={200}
-                          className="rounded-full"
-                        />
-                      ) : (
-                        <div className="w-[200px] h-[200px] rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
-                          <span className="text-6xl font-semibold text-white">
-                            {getInitials(activeParticipants[0].name)}
-                          </span>
-                        </div>
-                      )
+                    {activeParticipants[0].avatar ? (
+                      <Image
+                        src={activeParticipants[0].avatar}
+                        alt={activeParticipants[0].name}
+                        width={200}
+                        height={200}
+                        className="rounded-full"
+                      />
                     ) : (
-                      <div className="text-8xl opacity-30">👤</div>
+                      <div className="w-[200px] h-[200px] rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
+                        <span className="text-6xl font-semibold text-white">
+                          {getInitials(activeParticipants[0].name)}
+                        </span>
+                      </div>
                     )}
                   </div>
                 </div>
-              </div>
+              ) : (
+                /* Video ON: local image fills full tile */
+                activeParticipants[0].videoImage ? (
+                  <Image
+                    src={activeParticipants[0].videoImage}
+                    alt={activeParticipants[0].name}
+                    fill
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-gray-800 flex items-center justify-center">
+                    <span className="text-8xl font-bold text-white/30">{getInitials(activeParticipants[0].name)}</span>
+                  </div>
+                )
+              )}
               
               {/* Static indicators - always visible */}
               <div className="absolute top-4 left-4 flex items-center gap-2">
@@ -253,32 +264,43 @@ function MeetingContent() {
                     exit="exit"
                     className="relative bg-gray-900 rounded-lg overflow-hidden shadow-2xl group"
                   >
-                  <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                    <div className="w-full h-full relative">
+                  {participant.isVideoOff ? (
+                    /* Video OFF: dark bg + centered circle avatar */
+                    <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
                       <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
                       <div className="absolute inset-0 flex items-center justify-center">
-                        {participant.isVideoOff ? (
-                          participant.avatar ? (
-                            <Image
-                              src={participant.avatar}
-                              alt={participant.name}
-                              width={150}
-                              height={150}
-                              className="rounded-full"
-                            />
-                          ) : (
-                            <div className="w-[150px] h-[150px] rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
-                              <span className="text-5xl font-semibold text-white">
-                                {getInitials(participant.name)}
-                              </span>
-                            </div>
-                          )
+                        {participant.avatar ? (
+                          <Image
+                            src={participant.avatar}
+                            alt={participant.name}
+                            width={150}
+                            height={150}
+                            className="rounded-full"
+                          />
                         ) : (
-                          <div className="text-8xl opacity-30">👤</div>
+                          <div className="w-[150px] h-[150px] rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
+                            <span className="text-5xl font-semibold text-white">
+                              {getInitials(participant.name)}
+                            </span>
+                          </div>
                         )}
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    /* Video ON: local image fills full tile */
+                    participant.videoImage ? (
+                      <Image
+                        src={participant.videoImage}
+                        alt={participant.name}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 bg-gray-800 flex items-center justify-center">
+                        <span className="text-6xl font-bold text-white/30">{getInitials(participant.name)}</span>
+                      </div>
+                    )
+                  )}
                   
                   {/* Static indicators - always visible */}
                   <div className="absolute top-4 left-4 flex items-center gap-2">
@@ -392,32 +414,43 @@ function MeetingContent() {
                         'w-[65%]' // 65% for 6+ people
                       }`}
                     >
-                      <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                        <div className="w-full h-full relative">
+                      {mainParticipant.isVideoOff ? (
+                        /* Video OFF: dark bg + centered circle avatar */
+                        <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
                           <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
                           <div className="absolute inset-0 flex items-center justify-center">
-                            {mainParticipant.isVideoOff ? (
-                              mainParticipant.avatar ? (
-                                <Image
-                                  src={mainParticipant.avatar}
-                                  alt={mainParticipant.name}
-                                  width={180}
-                                  height={180}
-                                  className="rounded-full"
-                                />
-                              ) : (
-                                <div className="w-[180px] h-[180px] rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
-                                  <span className="text-5xl font-semibold text-white">
-                                    {getInitials(mainParticipant.name)}
-                                  </span>
-                                </div>
-                              )
+                            {mainParticipant.avatar ? (
+                              <Image
+                                src={mainParticipant.avatar}
+                                alt={mainParticipant.name}
+                                width={180}
+                                height={180}
+                                className="rounded-full"
+                              />
                             ) : (
-                              <div className="text-8xl opacity-30">👤</div>
+                              <div className="w-[180px] h-[180px] rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
+                                <span className="text-5xl font-semibold text-white">
+                                  {getInitials(mainParticipant.name)}
+                                </span>
+                              </div>
                             )}
                           </div>
                         </div>
-                      </div>
+                      ) : (
+                        /* Video ON: local image fills full tile */
+                        mainParticipant.videoImage ? (
+                          <Image
+                            src={mainParticipant.videoImage}
+                            alt={mainParticipant.name}
+                            fill
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 bg-gray-800 flex items-center justify-center">
+                            <span className="text-7xl font-bold text-white/30">{getInitials(mainParticipant.name)}</span>
+                          </div>
+                        )
+                      )}
                       
                       {/* Static indicators - always visible */}
                       <div className="absolute top-4 left-4 flex items-center gap-2">
@@ -526,32 +559,43 @@ function MeetingContent() {
                               }}
                               className="relative bg-gray-900 rounded-lg overflow-hidden shadow-xl group"
                             >
-                            <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-                              <div className="w-full h-full relative">
+                            {participant.isVideoOff ? (
+                              /* Video OFF: dark bg + centered circle avatar */
+                              <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
                                 <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
                                 <div className="absolute inset-0 flex items-center justify-center">
-                                  {participant.isVideoOff ? (
-                                    participant.avatar ? (
-                                      <Image
-                                        src={participant.avatar}
-                                        alt={participant.name}
-                                        width={100}
-                                        height={100}
-                                        className="rounded-full"
-                                      />
-                                    ) : (
-                                      <div className="w-[100px] h-[100px] rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
-                                        <span className="text-3xl font-semibold text-white">
-                                          {getInitials(participant.name)}
-                                        </span>
-                                      </div>
-                                    )
+                                  {participant.avatar ? (
+                                    <Image
+                                      src={participant.avatar}
+                                      alt={participant.name}
+                                      width={100}
+                                      height={100}
+                                      className="rounded-full"
+                                    />
                                   ) : (
-                                    <div className="text-4xl opacity-30">👤</div>
+                                    <div className="w-[100px] h-[100px] rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center">
+                                      <span className="text-3xl font-semibold text-white">
+                                        {getInitials(participant.name)}
+                                      </span>
+                                    </div>
                                   )}
                                 </div>
                               </div>
-                            </div>
+                            ) : (
+                              /* Video ON: local image fills full tile */
+                              participant.videoImage ? (
+                                <Image
+                                  src={participant.videoImage}
+                                  alt={participant.name}
+                                  fill
+                                  className="object-cover"
+                                />
+                              ) : (
+                                <div className="absolute inset-0 bg-gray-800 flex items-center justify-center">
+                                  <span className="text-4xl font-bold text-white/30">{getInitials(participant.name)}</span>
+                                </div>
+                              )
+                            )}
                             
                             {/* Static indicators - always visible */}
                             <div className="absolute top-2 left-2 flex items-center gap-1">
