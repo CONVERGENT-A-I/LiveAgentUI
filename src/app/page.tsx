@@ -166,7 +166,7 @@ function HomeContent() {
                 onClick={() => {
                   const container = document.getElementById('meetings-scroll')
                   if (container) {
-                    container.scrollBy({ left: -300, behavior: 'smooth' })
+                    container.scrollBy({ left: -360, behavior: 'smooth' })
                   }
                 }}
               >
@@ -179,7 +179,7 @@ function HomeContent() {
                 onClick={() => {
                   const container = document.getElementById('meetings-scroll')
                   if (container) {
-                    container.scrollBy({ left: 300, behavior: 'smooth' })
+                    container.scrollBy({ left: 360, behavior: 'smooth' })
                   }
                 }}
               >
@@ -192,49 +192,84 @@ function HomeContent() {
             id="meetings-scroll"
             className="flex overflow-x-auto gap-3 sm:gap-4 pb-4 hide-scrollbar -mx-4 sm:mx-0 px-4 sm:px-0"
           >
-            {upcomingMeetings.map((meeting, index) => (
-              <div 
-                key={index} 
-                className="bg-white p-3 sm:p-4 rounded-lg flex-none w-[280px] sm:w-[280px]"
-              >
-                <div className="flex justify-between items-start mb-3 sm:mb-4">
-                  <div>
-                    <div className="text-sm text-gray-500">
-                      {meeting.isStarting ? (
-                        <div className="flex items-center space-x-2">
-                          <span>Starting in</span>
-                          <span className="text-red-500">{meeting.startTime}</span>
-                        </div>
-                      ) : (
-                        <span>{meeting.startTime}</span>
+            {upcomingMeetings.map((meeting, index) => {
+              const isStarting = meeting.isStarting
+              let topLabel = 'Today'
+              let bottomLabel = meeting.startTime
+              let isAlert = false
+
+              if (isStarting) {
+                topLabel = 'Starting in'
+                bottomLabel = meeting.startTime
+                isAlert = true
+              } else if (meeting.startTime.toLowerCase().startsWith('tomorrow')) {
+                topLabel = 'Tomorrow'
+                bottomLabel = meeting.startTime.substring(8).trim()
+              } else if (meeting.startTime.toLowerCase().startsWith('today')) {
+                topLabel = 'Today'
+                bottomLabel = meeting.startTime.substring(5).trim()
+              }
+
+              return (
+                <div 
+                  key={index} 
+                  className={`bg-white p-4 sm:p-5 rounded-xl flex-none w-[320px] sm:w-[350px] shadow-sm border flex flex-col justify-between transition-all hover:shadow-md ${
+                    isStarting ? 'border-red-200 ring-1 ring-red-100' : 'border-gray-100'
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-3">
+                    <div className="flex flex-col">
+                      <span className="text-xs text-gray-500 font-normal leading-tight">
+                        {topLabel}
+                      </span>
+                      <span className={`text-xs sm:text-sm font-semibold leading-tight mt-0.5 ${
+                        isAlert ? 'text-red-500' : 'text-gray-800'
+                      }`}>
+                        {bottomLabel}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center space-x-1 sm:space-x-1.5">
+                      {isStarting && (
+                        <Button 
+                          size="sm" 
+                          className="bg-red-500 hover:bg-red-600 text-white text-xs sm:text-sm h-8 px-3 rounded-md font-medium shadow-sm transition-all"
+                          onClick={() => router.push('/meeting/join')}
+                        >
+                          Connect
+                        </Button>
                       )}
+                      <Button 
+                        size="icon" 
+                        variant="ghost" 
+                        className="h-8 w-8 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                        title="Copy link"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button 
+                        size="icon" 
+                        variant="ghost" 
+                        className="h-8 w-8 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md"
+                        title="Edit meeting"
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                      </Button>
                     </div>
                   </div>
-                  <div className="flex space-x-1 sm:space-x-2">
-                    {meeting.isStarting && (
-                      <Button 
-                        size="sm" 
-                        className="bg-red-500 hover:bg-red-600 text-white text-xs sm:text-sm"
-                        onClick={() => router.push('/meeting/join')}
-                      >
-                        Connect
-                      </Button>
-                    )}
-                    <Button size="sm" variant="ghost" className="h-8 w-8 sm:h-9 sm:w-9">
-                      <Copy className="h-3 w-3 sm:h-4 sm:w-4" />
-                    </Button>
-                    <Button size="sm" variant="ghost" className="h-8 w-8 sm:h-9 sm:w-9">
-                      <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
-                    </Button>
+
+                  <div>
+                    <h3 className="text-sm sm:text-base font-semibold text-[#2B4465] mb-2 line-clamp-1">
+                      {meeting.title}
+                    </h3>
+                    <div className="flex items-center text-xs text-gray-500">
+                      <Users className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
+                      <span>{meeting.participants} Participants</span>
+                    </div>
                   </div>
                 </div>
-                <h3 className="text-sm sm:text-base font-medium mb-2 line-clamp-2">{meeting.title}</h3>
-                <div className="flex items-center text-xs sm:text-sm text-gray-500">
-                  <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
-                  <span>{meeting.participants} Participants</span>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
 

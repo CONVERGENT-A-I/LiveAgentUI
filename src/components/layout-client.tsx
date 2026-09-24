@@ -33,11 +33,12 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
   const [isTasksOpen, setIsTasksOpen] = useState(true)
   const pathname = usePathname()
   
-  // Check if we're on the meeting or join page
+  // Check if we're on the meeting, join page, or auth pages
   const isMeetingPage = pathname === '/meeting' || pathname === '/meeting/join'
+  const isAuthPage = pathname?.startsWith('/auth')
 
-  // If on meeting or join page, render without sidebar and chat drawer
-  if (isMeetingPage) {
+  // If on meeting, join, or auth page, render without sidebar and chat drawer
+  if (isMeetingPage || isAuthPage) {
     return (
       <div className="min-h-screen">
         {children}
