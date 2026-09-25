@@ -66,10 +66,6 @@ function HomeContent() {
     window.location.href = '/meeting'
   }
 
-  const handleAcceptCall = () => {
-    setShowCallBanner(false)
-  }
-
   const handleDeclineCall = () => {
     setShowCallBanner(false)
   }
@@ -88,8 +84,7 @@ function HomeContent() {
         <CallBanner
           phoneNumber={phoneNumber || "+1 123 123 1234"}
           callType="Outgoing Voice Call"
-          onAccept={handleAcceptCall}
-          onDecline={handleDeclineCall}
+          onEnd={handleDeclineCall}
           onClose={() => setShowCallBanner(false)}
         />
       )}

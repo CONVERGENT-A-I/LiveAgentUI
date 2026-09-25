@@ -162,7 +162,9 @@ const ChatDrawer = () => {
     selectedChat, 
     setSelectedChat,
     activeTab,
-    setActiveTab 
+    setActiveTab,
+    pendingNewChatRecipient,
+    clearPendingNewChat,
   } = useChat()
   
   const [searchQuery, setSearchQuery] = useState('')
@@ -175,10 +177,15 @@ const ChatDrawer = () => {
   const { setShowCallBanner, setPhoneNumber } = useCallBanner()
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      // Any client-side logic can go here
-    }
-  }, [])
+    if (!pendingNewChatRecipient) return
+    setNewMessageType('chat')
+    setNewMessageRecipient(pendingNewChatRecipient)
+    setNewMessageText('')
+    clearPendingNewChat()
+  }, [pendingNewChatRecipient, clearPendingNewChat])
+
+  const composingType = newMessageType ?? (pendingNewChatRecipient ? 'chat' : null)
+  const recipientValue = newMessageRecipient || pendingNewChatRecipient || ''
 
   const filteredMessages = messages.filter(message => {
     if (message.type !== activeTab) return false
@@ -208,7 +215,11 @@ const ChatDrawer = () => {
   const handlePhoneClick = () => {
     if (selectedChat) {
       setPhoneNumber(selectedChat.sender)
-      setShowCallBanner(true)
+      setShowCallBanner(true, {
+        name: selectedChat.sender,
+        phoneNumber: selectedChat.sender,
+        callType: 'Outgoing Voice Call',
+      })
     }
   }
 
@@ -301,7 +312,7 @@ const ChatDrawer = () => {
                 </div>
               </div>
             </div>
-          ) : newMessageType ? (
+          ) : composingType ? (
             <div className="flex flex-col h-full">
               <div className="bg-[#1A2A40] p-4 border-b border-[#2B4465] rounded-t-2xl">
                 <div className="flex items-center space-x-4 text-white">
@@ -314,7 +325,7 @@ const ChatDrawer = () => {
                     <ArrowLeft className="h-4 w-4" />
                   </Button>
                   <h2 className="text-lg font-medium">
-                    New {newMessageType === 'sms' ? 'SMS' : 'Chat'}
+                    New {composingType === 'sms' ? 'SMS' : 'Chat'}
                   </h2>
                 </div>
               </div>
@@ -322,9 +333,9 @@ const ChatDrawer = () => {
                 <div className="mb-4">
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-sm text-gray-600">
-                      {newMessageType === 'sms' ? 'Person or Phone no.' : 'Recipient'}
+                      {composingType === 'sms' ? 'Person or Phone no.' : 'Recipient'}
                     </label>
-                    {newMessageType === 'sms' && (
+                    {composingType === 'sms' && (
                       <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
                         Add from contacts
                       </Button>
@@ -333,8 +344,8 @@ const ChatDrawer = () => {
                   <div className="relative">
                     <Search className="h-4 w-4 absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400" />
                     <Input
-                      placeholder={newMessageType === 'sms' ? 'Search name, phone' : 'Search name'}
-                      value={newMessageRecipient}
+                      placeholder={composingType === 'sms' ? 'Search name, phone' : 'Search name'}
+                      value={recipientValue}
                       onChange={(e) => setNewMessageRecipient(e.target.value)}
                       className="pl-8"
                     />

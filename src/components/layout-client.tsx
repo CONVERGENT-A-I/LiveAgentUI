@@ -29,7 +29,7 @@ const navItems = [
 ]
 
 function LayoutContent({ children }: { children: React.ReactNode }) {
-  const { showCallBanner, phoneNumber, setShowCallBanner } = useCallBanner()
+  const { showCallBanner, phoneNumber, currentCallDetails, setShowCallBanner } = useCallBanner()
   const [isTasksOpen, setIsTasksOpen] = useState(true)
   const pathname = usePathname()
   
@@ -50,10 +50,12 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex">
       {showCallBanner && (
         <CallBanner
-          phoneNumber={phoneNumber || "+1 123 123 1234"}
-          callType="Outgoing Voice Call"
+          name={currentCallDetails?.name}
+          phoneNumber={currentCallDetails?.phoneNumber || phoneNumber || "+1 123 123 1234"}
+          callType={currentCallDetails?.callType || "Outgoing Voice Call"}
           onAccept={() => setShowCallBanner(false)}
           onDecline={() => setShowCallBanner(false)}
+          onEnd={() => setShowCallBanner(false)}
           onClose={() => setShowCallBanner(false)}
         />
       )}

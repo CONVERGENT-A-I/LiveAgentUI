@@ -10,6 +10,9 @@ interface ChatContextType {
   setSelectedChat: (chat: Message | null) => void
   activeTab: 'chat' | 'sms'
   setActiveTab: (tab: 'chat' | 'sms') => void
+  pendingNewChatRecipient: string | null
+  startNewChatWith: (recipient: string) => void
+  clearPendingNewChat: () => void
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined)
@@ -39,6 +42,19 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     return 'chat'
   })
 
+  const [pendingNewChatRecipient, setPendingNewChatRecipient] = useState<string | null>(null)
+
+  const startNewChatWith = (recipient: string) => {
+    setSelectedChat(null)
+    setActiveTab('chat')
+    setPendingNewChatRecipient(recipient)
+    setIsOpen(true)
+  }
+
+  const clearPendingNewChat = () => {
+    setPendingNewChatRecipient(null)
+  }
+
   useEffect(() => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('chatIsOpen', JSON.stringify(isOpen))
@@ -54,7 +70,10 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       selectedChat,
       setSelectedChat,
       activeTab,
-      setActiveTab
+      setActiveTab,
+      pendingNewChatRecipient,
+      startNewChatWith,
+      clearPendingNewChat
     }}>
       {children}
     </ChatContext.Provider>

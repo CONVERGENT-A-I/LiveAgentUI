@@ -2,10 +2,12 @@
 // Test comment for Vercel auto-deploy check - 2026-09-13
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Search, Video, ChevronDown, Phone, MessageSquare, Video as VideoIcon, MoreHorizontal, Plus, Building2, User, Pencil, Trash2, Star, Calendar } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import { useCallBanner } from '@/contexts/CallBannerContext'
+import { useChat } from '@/contexts/ChatContext'
 import { AddContactModal } from '@/components/add-contact-modal'
 import { ScheduleMeetingModal } from '@/components/schedule-meeting-modal'
 import {
@@ -273,7 +275,9 @@ export default function ContactsPage() {
   const [expandedBranches, setExpandedBranches] = useState<Record<string, boolean>>({})
   const [showScheduleMeeting, setShowScheduleMeeting] = useState(false)
   const [meetingContact, setMeetingContact] = useState<Contact | null>(null)
+  const router = useRouter()
   const { setShowCallBanner, setPhoneNumber } = useCallBanner()
+  const { startNewChatWith } = useChat()
 
   const handleCallClick = (contact: Contact | NotaryContact) => {
     setPhoneNumber(contact.phone || '')
@@ -283,6 +287,14 @@ export default function ContactsPage() {
       callType: 'Outgoing Voice Call',
       via: 'title' in contact ? contact.title : 'SALES HQ'
     })
+  }
+
+  const handleVideoClick = () => {
+    router.push('/meeting')
+  }
+
+  const handleChatClick = (contact: Contact | NotaryContact) => {
+    startNewChatWith(contact.name)
   }
 
   const handleToggleFavorite = (contactId: string) => {
@@ -434,6 +446,8 @@ export default function ContactsPage() {
                     key={contact.id} 
                     contact={contact} 
                     onCallClick={handleCallClick}
+                    onVideoClick={handleVideoClick}
+                    onChatClick={handleChatClick}
                     onToggleFavorite={handleToggleFavorite}
                     onDelete={setDeleteContactId}
                     onUpdate={handleUpdateContact}
@@ -501,6 +515,8 @@ export default function ContactsPage() {
                           <ContactListItem 
                             contact={branch.manager} 
                             onCallClick={handleCallClick}
+                            onVideoClick={handleVideoClick}
+                            onChatClick={handleChatClick}
                             onToggleFavorite={handleToggleFavorite}
                             onDelete={setDeleteContactId}
                             onUpdate={handleUpdateContact}
@@ -518,6 +534,8 @@ export default function ContactsPage() {
                                 key={contact.id} 
                                 contact={contact} 
                                 onCallClick={handleCallClick}
+                                onVideoClick={handleVideoClick}
+                                onChatClick={handleChatClick}
                                 onToggleFavorite={handleToggleFavorite}
                                 onDelete={setDeleteContactId}
                                 onUpdate={handleUpdateContact}
@@ -570,10 +588,20 @@ export default function ContactsPage() {
                     >
                       <Phone className="h-4 w-4 text-gray-600" />
                     </Button>
-                    <Button variant="ghost" size="sm" className="rounded-full h-8 w-8 p-0">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-full h-8 w-8 p-0"
+                      onClick={() => handleChatClick(notary)}
+                    >
                       <MessageSquare className="h-4 w-4 text-gray-600" />
                     </Button>
-                    <Button variant="ghost" size="sm" className="rounded-full h-8 w-8 p-0">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-full h-8 w-8 p-0"
+                      onClick={handleVideoClick}
+                    >
                       <VideoIcon className="h-4 w-4 text-gray-600" />
                     </Button>
                     <Button variant="ghost" size="sm" className="rounded-full h-8 w-8 p-0">
@@ -619,6 +647,8 @@ export default function ContactsPage() {
                     key={contact.id} 
                     contact={contact} 
                     onCallClick={handleCallClick}
+                    onVideoClick={handleVideoClick}
+                    onChatClick={handleChatClick}
                     onToggleFavorite={handleToggleFavorite}
                     onDelete={setDeleteContactId}
                     onUpdate={handleUpdateContact}
@@ -772,6 +802,8 @@ export default function ContactsPage() {
 function ContactListItem({ 
   contact, 
   onCallClick,
+  onVideoClick,
+  onChatClick,
   onToggleFavorite,
   onDelete,
   onUpdate,
@@ -779,6 +811,8 @@ function ContactListItem({
 }: { 
   contact: Contact
   onCallClick: (contact: Contact) => void
+  onVideoClick: () => void
+  onChatClick: (contact: Contact) => void
   onToggleFavorite: (contactId: string) => void
   onDelete: (contactId: string) => void
   onUpdate: (contact: Contact) => void
@@ -834,7 +868,10 @@ function ContactListItem({
           variant="ghost" 
           size="sm" 
           className="rounded-full w-8 h-8 p-0"
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation()
+            onChatClick(contact)
+          }}
         >
           <MessageSquare className="h-4 w-4 text-gray-500" />
         </Button>
@@ -842,7 +879,10 @@ function ContactListItem({
           variant="ghost" 
           size="sm" 
           className="rounded-full w-8 h-8 p-0"
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation()
+            onVideoClick()
+          }}
         >
           <VideoIcon className="h-4 w-4 text-gray-500" />
         </Button>
