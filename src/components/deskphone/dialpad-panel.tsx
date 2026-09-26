@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   Phone,
   Mic,
@@ -12,6 +12,9 @@ import {
   BellOff,
   Pause,
   Play,
+  Delete,
+  Search,
+  Check,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -26,6 +29,13 @@ import { AudioSettingsPanel } from './audio-settings-panel'
 
 const DIAL_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#']
 
+interface Contact {
+  id: string
+  name: string
+  phone: string
+  department: string
+}
+
 interface DialpadPanelProps {
   onDial?: (number: string) => void
   onRedial?: () => void
@@ -39,6 +49,7 @@ interface DialpadPanelProps {
   onMuteRingToggle?: () => void
   dndEnabled?: boolean
   onDndToggle?: (enabled: boolean) => void
+  contacts: Contact[]
 }
 
 export function DialpadPanel({
@@ -54,18 +65,70 @@ export function DialpadPanel({
   onMuteRingToggle,
   dndEnabled = false,
   onDndToggle,
+  contacts,
 }: DialpadPanelProps) {
   const [input, setInput] = useState('')
   const [audioSettingsOpen, setAudioSettingsOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [showContactDropdown, setShowContactDropdown] = useState(false)
+  const [filteredContacts, setFilteredContacts] = useState(contacts)
+  const [selectedContact, setSelectedContact] = useState<Contact | null>(null)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Filter contacts based on search
+  useEffect(() => {
+    const query = searchQuery.toLowerCase()
+    if (query) {
+      const filtered = contacts.filter(contact => 
+        contact.name.toLowerCase().includes(query) || 
+        contact.phone.includes(query)
+      )
+      setFilteredContacts(filtered)
+    } else {
+      setFilteredContacts(contacts)
+    }
+  }, [searchQuery, contacts])
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowContactDropdown(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  const handleContactSelect = (contact: Contact) => {
+    setSelectedContact(contact)
+    setSearchQuery(contact.name)
+    setShowContactDropdown(false)
+  }
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value)
+    if (!value) {
+      setSelectedContact(null)
+    }
+  }
 
   const handleKeyPress = (key: string) => {
     setInput((prev) => prev + key)
   }
 
+  const handleBackspace = () => {
+    setInput((prev) => prev.slice(0, -1))
+  }
+
   const handleCall = () => {
-    if (!input) return
-    onDial?.(input)
+    const numberToCall = selectedContact?.phone || input
+    if (!numberToCall) return
+    onDial?.(numberToCall)
     setInput('')
+    setSearchQuery('')
+    setSelectedContact(null)
   }
 
   const handleRedial = () => {
@@ -83,13 +146,41 @@ export function DialpadPanel({
     <div className="mx-auto w-full max-w-lg rounded-xl bg-white p-8 shadow-sm">
       {/* Top Controls Row */}
       <div className="mb-6 flex gap-2">
-        <Input
-          placeholder="Enter Name, Phone"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          className="flex-1"
-        />
+        {/* Contact Search */}
+        <div className="flex-1 relative" ref={dropdownRef}>
+          <div className="relative">
+            <Search className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+            <Input
+              placeholder="Search contacts..."
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              onFocus={() => setShowContactDropdown(true)}
+              className="pl-9"
+            />
+          </div>
+          
+          {/* Contact Dropdown */}
+          {showContactDropdown && filteredContacts.length > 0 && (
+            <div className="absolute z-10 w-full mt-1 bg-white border rounded-lg shadow-lg max-h-60 overflow-y-auto">
+              {filteredContacts.map((contact) => (
+                <div
+                  key={contact.id}
+                  className="p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0 flex items-center justify-between"
+                  onClick={() => handleContactSelect(contact)}
+                >
+                  <div>
+                    <div className="font-medium text-sm">{contact.name}</div>
+                    <div className="text-xs text-gray-500">{contact.phone}</div>
+                    <div className="text-xs text-gray-400">{contact.department}</div>
+                  </div>
+                  {selectedContact?.id === contact.id && (
+                    <Check className="h-4 w-4 text-blue-600" />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Redial */}
         <Button
@@ -140,10 +231,23 @@ export function DialpadPanel({
         </Select>
       </div>
 
-      {/* Number Display */}
-      <p className="mb-8 text-center text-3xl font-semibold text-gray-900">
-        {input || 'Enter number'}
-      </p>
+      {/* Number Display with Backspace */}
+      <div className="mb-8 flex items-center justify-center gap-4">
+        <p className="text-center text-3xl font-semibold text-gray-900 flex-1">
+          {selectedContact?.phone || input || 'Enter number'}
+        </p>
+        {input && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleBackspace}
+            className="h-12 w-12"
+            title="Delete"
+          >
+            <Delete className="h-5 w-5" />
+          </Button>
+        )}
+      </div>
 
       {/* Dialpad Grid */}
       <div className="mb-8 grid grid-cols-3 justify-items-center gap-4">
@@ -164,7 +268,7 @@ export function DialpadPanel({
         <Button
           size="lg"
           onClick={handleCall}
-          disabled={!input}
+          disabled={!input && !selectedContact}
           className="h-16 w-16 rounded-full bg-green-500 hover:bg-green-600"
         >
           <Phone className="h-6 w-6" />

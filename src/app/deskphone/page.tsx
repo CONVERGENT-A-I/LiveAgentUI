@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Phone } from 'lucide-react'
+import { Phone, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select'
 import { DialpadPanel } from '@/components/deskphone/dialpad-panel'
 import { IncomingCallBanner } from '@/components/deskphone/incoming-call-banner'
+import { useCallBanner } from '@/contexts/CallBannerContext'
 
 type CallType = 'all' | 'outgoing' | 'incoming' | 'missed'
 
@@ -23,16 +24,30 @@ interface Call {
   time: string
   type: 'outgoing' | 'incoming' | 'missed'
   via: string
+  timestamp: number // For filtering by date
 }
 
-const recentCalls: Call[] = [
+// Sample contacts list (same as in chat-drawer)
+const contacts = [
+  { id: '1', name: 'Amy Thompson', phone: '+1234567890', department: 'IT' },
+  { id: '2', name: 'John Doe', phone: '+1234567891', department: 'Sales' },
+  { id: '3', name: 'Sarah Wilson', phone: '+1234567892', department: 'External' },
+  { id: '4', name: 'Mike Johnson', phone: '+1234567893', department: 'HR' },
+  { id: '5', name: 'Emily Davis', phone: '+1234567894', department: 'Marketing' },
+  { id: '6', name: 'David Brown', phone: '+1234567895', department: 'IT' },
+  { id: '7', name: 'Lisa Anderson', phone: '+1234567896', department: 'Sales' },
+  { id: '8', name: 'Tom Martinez', phone: '+1234567897', department: 'Support' },
+]
+
+const initialCalls: Call[] = [
   {
     id: '1',
     name: 'John Doe',
     number: '+33 213 123 1231',
     time: '1h ago',
     type: 'outgoing',
-    via: 'SALES HQ'
+    via: 'SALES HQ',
+    timestamp: Date.now() - 3600000 // 1 hour ago
   },
   {
     id: '2',
@@ -40,7 +55,8 @@ const recentCalls: Call[] = [
     number: '+33 213 123 1231',
     time: '8m ago',
     type: 'incoming',
-    via: 'SALES HQ'
+    via: 'SALES HQ',
+    timestamp: Date.now() - 480000 // 8 minutes ago
   },
   {
     id: '3',
@@ -48,7 +64,8 @@ const recentCalls: Call[] = [
     number: '+33 213 123 1231',
     time: '2m ago',
     type: 'missed',
-    via: 'SALES HQ'
+    via: 'SALES HQ',
+    timestamp: Date.now() - 120000 // 2 minutes ago
   }
 ]
 
@@ -56,8 +73,9 @@ export default function DeskphonePage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCallType, setSelectedCallType] = useState<CallType>('all')
   const [timeFilter, setTimeFilter] = useState('today')
+  const [recentCalls, setRecentCalls] = useState<Call[]>(initialCalls)
   
-  // Phone state - will be connected to backend later
+  // Phone state
   const [lastDialedNumber, setLastDialedNumber] = useState<string | null>(null)
   const [isCallActive, setIsCallActive] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
@@ -69,11 +87,46 @@ export default function DeskphonePage() {
     number: string
   } | null>(null)
 
+  const { setShowCallBanner } = useCallBanner()
+
   const handleDial = (number: string) => {
     console.log('Dialing:', number)
     setLastDialedNumber(number)
     setIsCallActive(true)
-    // TODO: Connect to backend - phone.dial(number)
+    
+    // Show call banner for outgoing call
+    const contactName = contacts.find(c => c.phone === number)?.name
+    setShowCallBanner(true, {
+      name: contactName,
+      phoneNumber: number,
+      callType: 'Outgoing Voice Call',
+      via: 'SALES HQ'
+    })
+    
+    // Simulate call end after some time (for demo purposes)
+    setTimeout(() => {
+      handleEndCall(number, contactName || 'Unknown')
+    }, 5000)
+  }
+
+  const handleEndCall = (number: string, name: string) => {
+    setIsCallActive(false)
+    setIsMuted(false)
+    setIsOnHold(false)
+    setShowCallBanner(false)
+    
+    // Add to recent calls
+    const newCall: Call = {
+      id: Date.now().toString(),
+      name: name,
+      number: number,
+      time: 'Just now',
+      type: 'outgoing',
+      via: 'SALES HQ',
+      timestamp: Date.now()
+    }
+    
+    setRecentCalls(prev => [newCall, ...prev])
   }
 
   const handleRedial = () => {
@@ -127,9 +180,33 @@ export default function DeskphonePage() {
     }
   }
 
-  const filteredCalls = recentCalls.filter(
-    (call) => selectedCallType === 'all' || call.type === selectedCallType
-  )
+  // Filter calls by time
+  const filterCallsByTime = (calls: Call[]) => {
+    const now = Date.now()
+    const oneDayAgo = now - 24 * 60 * 60 * 1000
+    const twoDaysAgo = now - 2 * 24 * 60 * 60 * 1000
+    const oneWeekAgo = now - 7 * 24 * 60 * 60 * 1000
+
+    switch (timeFilter) {
+      case 'today':
+        return calls.filter(call => call.timestamp >= oneDayAgo)
+      case 'yesterday':
+        return calls.filter(call => call.timestamp >= twoDaysAgo && call.timestamp < oneDayAgo)
+      case 'week':
+        return calls.filter(call => call.timestamp >= oneWeekAgo)
+      default:
+        return calls
+    }
+  }
+
+  // Filter by call type and search query
+  const filteredCalls = filterCallsByTime(recentCalls)
+    .filter(call => selectedCallType === 'all' || call.type === selectedCallType)
+    .filter(call => {
+      if (!searchQuery) return true
+      return call.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+             call.number.includes(searchQuery)
+    })
 
   return (
     <div className="flex h-screen bg-gray-100">
@@ -163,6 +240,7 @@ export default function DeskphonePage() {
               onMuteRingToggle={handleMuteRingToggle}
               dndEnabled={dndEnabled}
               onDndToggle={handleDndToggle}
+              contacts={contacts}
             />
 
             {/* Demo Button - Remove when backend is connected */}
@@ -198,12 +276,15 @@ export default function DeskphonePage() {
 
             {/* Search */}
             <div className="mb-4">
-              <Input
-                placeholder="Search calls..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-9"
-              />
+              <div className="relative">
+                <Search className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <Input
+                  placeholder="Search recent calls..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-9 pl-9"
+                />
+              </div>
             </div>
 
             {/* Call Type Filters */}

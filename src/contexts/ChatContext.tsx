@@ -18,31 +18,24 @@ interface ChatContextType {
 const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
-  const [isOpen, setIsOpen] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('chatIsOpen')
-      return saved ? JSON.parse(saved) : false
-    }
-    return false
-  })
-  
-  const [selectedChat, setSelectedChat] = useState<Message | null>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('chatSelectedChat')
-      return saved ? JSON.parse(saved) : null
-    }
-    return null
-  })
-  
-  const [activeTab, setActiveTab] = useState<'chat' | 'sms'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('chatActiveTab')
-      return saved ? JSON.parse(saved) : 'chat'
-    }
-    return 'chat'
-  })
-
+  const [isOpen, setIsOpen] = useState(false)
+  const [selectedChat, setSelectedChat] = useState<Message | null>(null)
+  const [activeTab, setActiveTab] = useState<'chat' | 'sms'>('chat')
   const [pendingNewChatRecipient, setPendingNewChatRecipient] = useState<string | null>(null)
+  const [isHydrated, setIsHydrated] = useState(false)
+
+  // Load from localStorage after hydration
+  useEffect(() => {
+    const savedIsOpen = localStorage.getItem('chatIsOpen')
+    const savedSelectedChat = localStorage.getItem('chatSelectedChat')
+    const savedActiveTab = localStorage.getItem('chatActiveTab')
+
+    if (savedIsOpen) setIsOpen(JSON.parse(savedIsOpen))
+    if (savedSelectedChat) setSelectedChat(JSON.parse(savedSelectedChat))
+    if (savedActiveTab) setActiveTab(JSON.parse(savedActiveTab))
+    
+    setIsHydrated(true)
+  }, [])
 
   const startNewChatWith = (recipient: string) => {
     setSelectedChat(null)
@@ -55,17 +48,18 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     setPendingNewChatRecipient(null)
   }
 
+  // Save to localStorage when state changes (only after hydration)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (isHydrated) {
       localStorage.setItem('chatIsOpen', JSON.stringify(isOpen))
       localStorage.setItem('chatSelectedChat', JSON.stringify(selectedChat))
       localStorage.setItem('chatActiveTab', JSON.stringify(activeTab))
     }
-  }, [isOpen, selectedChat, activeTab])
+  }, [isOpen, selectedChat, activeTab, isHydrated])
 
   return (
-    <ChatContext.Provider value={{ 
-      isOpen, 
+    <ChatContext.Provider value={{
+      isOpen,
       setIsOpen,
       selectedChat,
       setSelectedChat,

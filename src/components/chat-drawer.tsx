@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Button } from './ui/button'
-import { MessageCircle, Search, X, Plus, MessageSquare, ChevronDown, ChevronUp, ArrowLeft, Phone, MoreVertical } from 'lucide-react'
+import { MessageCircle, Search, X, Plus, MessageSquare, ChevronDown, ChevronUp, ArrowLeft, Phone, MoreVertical, Check } from 'lucide-react'
 import { Input } from './ui/input'
 import { Textarea } from './ui/textarea'
 import { Avatar } from './ui/avatar'
@@ -155,18 +155,30 @@ const messages: Message[] = [
   }
 ]
 
+// Sample contacts list
+const contacts = [
+  { id: '1', name: 'Amy Thompson', phone: '+1234567890', department: 'IT' },
+  { id: '2', name: 'John Doe', phone: '+1234567891', department: 'Sales' },
+  { id: '3', name: 'Sarah Wilson', phone: '+1234567892', department: 'External' },
+  { id: '4', name: 'Mike Johnson', phone: '+1234567893', department: 'HR' },
+  { id: '5', name: 'Emily Davis', phone: '+1234567894', department: 'Marketing' },
+  { id: '6', name: 'David Brown', phone: '+1234567895', department: 'IT' },
+  { id: '7', name: 'Lisa Anderson', phone: '+1234567896', department: 'Sales' },
+  { id: '8', name: 'Tom Martinez', phone: '+1234567897', department: 'Support' },
+]
+
 const ChatDrawer = () => {
-  const { 
-    isOpen, 
-    setIsOpen, 
-    selectedChat, 
+  const {
+    isOpen,
+    setIsOpen,
+    selectedChat,
     setSelectedChat,
     activeTab,
     setActiveTab,
     pendingNewChatRecipient,
     clearPendingNewChat,
   } = useChat()
-  
+
   const [searchQuery, setSearchQuery] = useState('')
   const [newMessageType, setNewMessageType] = useState<'chat' | 'sms' | null>(null)
   const [newMessageText, setNewMessageText] = useState('')
@@ -174,6 +186,9 @@ const ChatDrawer = () => {
   const [currentMessage, setCurrentMessage] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const [isCallBannerOpen, setIsCallBannerOpen] = useState(false)
+  const [showContactDropdown, setShowContactDropdown] = useState(false)
+  const [filteredContacts, setFilteredContacts] = useState(contacts)
+  const dropdownRef = useRef<HTMLDivElement>(null)
   const { setShowCallBanner, setPhoneNumber } = useCallBanner()
 
   useEffect(() => {
@@ -184,6 +199,32 @@ const ChatDrawer = () => {
     clearPendingNewChat()
   }, [pendingNewChatRecipient, clearPendingNewChat])
 
+  // Filter contacts based on search
+  useEffect(() => {
+    const query = newMessageRecipient.toLowerCase()
+    if (query) {
+      const filtered = contacts.filter(contact => 
+        contact.name.toLowerCase().includes(query) || 
+        contact.phone.includes(query)
+      )
+      setFilteredContacts(filtered)
+    } else {
+      setFilteredContacts(contacts)
+    }
+  }, [newMessageRecipient])
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowContactDropdown(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
   const composingType = newMessageType ?? (pendingNewChatRecipient ? 'chat' : null)
   const recipientValue = newMessageRecipient || pendingNewChatRecipient || ''
 
@@ -191,7 +232,7 @@ const ChatDrawer = () => {
     if (message.type !== activeTab) return false
     if (!searchQuery) return true
     return message.sender.toLowerCase().includes(searchQuery.toLowerCase()) ||
-           message.text.toLowerCase().includes(searchQuery.toLowerCase())
+      message.text.toLowerCase().includes(searchQuery.toLowerCase())
   })
 
   const unreadCount = messages.filter(m => m.type === 'sms' && m.unreadCount).length
@@ -200,12 +241,71 @@ const ChatDrawer = () => {
     setNewMessageType(type)
     setNewMessageText('')
     setNewMessageRecipient('')
+    setShowContactDropdown(false)
+  }
+
+  const handleContactSelect = (contact: typeof contacts[0]) => {
+    if (newMessageType === 'sms') {
+      setNewMessageRecipient(contact.phone)
+    } else {
+      setNewMessageRecipient(contact.name)
+    }
+    setShowContactDropdown(false)
+  }
+
+  const handleRecipientChange = (value: string) => {
+    setNewMessageRecipient(value)
+    setShowContactDropdown(true)
   }
 
   const handleSendMessage = () => {
-    if (!currentMessage.trim()) return
-    // Add message sending logic here
-    setCurrentMessage('')
+    // Handle sending from existing chat view
+    if (selectedChat && currentMessage.trim()) {
+      const newMessage: ChatMessage = {
+        id: Date.now().toString(),
+        text: currentMessage,
+        time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+        isOutgoing: true
+      }
+      
+      // Add message to the selected chat
+      if (selectedChat.messages) {
+        selectedChat.messages.push(newMessage)
+      } else {
+        selectedChat.messages = [newMessage]
+      }
+      
+      setCurrentMessage('')
+      return
+    }
+    
+    // Handle sending from new message compose view
+    if (composingType && newMessageText.trim() && recipientValue.trim()) {
+      const newConversation: Message = {
+        id: Date.now().toString(),
+        sender: recipientValue,
+        text: newMessageText,
+        time: 'Just now',
+        type: composingType,
+        messages: [
+          {
+            id: Date.now().toString(),
+            text: newMessageText,
+            time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+            isOutgoing: true
+          }
+        ]
+      }
+      
+      // Add to messages array (in real app, this would be an API call)
+      messages.unshift(newConversation)
+      
+      // Switch to the new conversation
+      setSelectedChat(newConversation)
+      setNewMessageType(null)
+      setNewMessageText('')
+      setNewMessageRecipient('')
+    }
   }
 
   const handleChatSelect = (message: Message) => {
@@ -253,10 +353,10 @@ const ChatDrawer = () => {
                     </div>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="text-white hover:text-white hover:bg-[#2B4465]" 
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-white hover:text-white hover:bg-[#2B4465]"
                       onClick={handlePhoneClick}
                     >
                       <Phone className="h-4 w-4" />
@@ -303,7 +403,7 @@ const ChatDrawer = () => {
                     className="flex-1"
                     onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                   />
-                  <Button 
+                  <Button
                     onClick={handleSendMessage}
                     className="bg-[#1A2A40] hover:bg-[#2B4465]"
                   >
@@ -330,26 +430,44 @@ const ChatDrawer = () => {
                 </div>
               </div>
               <div className="p-4 flex-1 flex flex-col">
-                <div className="mb-4">
-                  <div className="flex items-center justify-between mb-2">
+                <div className="mb-4 relative" ref={dropdownRef}>
+                  <div className="mb-2">
                     <label className="text-sm text-gray-600">
-                      {composingType === 'sms' ? 'Person or Phone no.' : 'Recipient'}
+                      {composingType === 'sms' ? 'Phone no.' : 'Recipient'}
                     </label>
-                    {composingType === 'sms' && (
-                      <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
-                        Add from contacts
-                      </Button>
-                    )}
                   </div>
                   <div className="relative">
                     <Search className="h-4 w-4 absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400" />
                     <Input
                       placeholder={composingType === 'sms' ? 'Search name, phone' : 'Search name'}
                       value={recipientValue}
-                      onChange={(e) => setNewMessageRecipient(e.target.value)}
+                      onChange={(e) => handleRecipientChange(e.target.value)}
+                      onFocus={() => setShowContactDropdown(true)}
                       className="pl-8"
                     />
                   </div>
+                  
+                  {/* Contact Dropdown */}
+                  {showContactDropdown && filteredContacts.length > 0 && (
+                    <div className="absolute z-10 w-full mt-1 bg-white border rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                      {filteredContacts.map((contact) => (
+                        <div
+                          key={contact.id}
+                          className="p-3 hover:bg-gray-50 cursor-pointer border-b last:border-b-0 flex items-center justify-between"
+                          onClick={() => handleContactSelect(contact)}
+                        >
+                          <div>
+                            <div className="font-medium text-sm">{contact.name}</div>
+                            <div className="text-xs text-gray-500">{contact.phone}</div>
+                            <div className="text-xs text-gray-400">{contact.department}</div>
+                          </div>
+                          {(recipientValue === contact.name || recipientValue.includes(contact.phone)) && (
+                            <Check className="h-4 w-4 text-blue-600" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div className="flex-1">
                   <label className="text-sm text-gray-600 mb-2 block">
@@ -375,7 +493,7 @@ const ChatDrawer = () => {
               <div className="bg-[#1A2A40] p-4 border-b border-[#2B4465] rounded-t-2xl">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex space-x-2">
-                    <Button 
+                    <Button
                       variant={activeTab === 'chat' ? 'secondary' : 'ghost'}
                       size="sm"
                       onClick={() => setActiveTab('chat')}
@@ -387,7 +505,7 @@ const ChatDrawer = () => {
                         6
                       </span>
                     </Button>
-                    <Button 
+                    <Button
                       variant={activeTab === 'sms' ? 'secondary' : 'ghost'}
                       size="sm"
                       onClick={() => setActiveTab('sms')}
@@ -405,8 +523,8 @@ const ChatDrawer = () => {
                   <div className="flex items-center space-x-2">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button 
-                          variant="ghost" 
+                        <Button
+                          variant="ghost"
                           size="sm"
                           className="text-white hover:text-white hover:bg-[#2B4465]"
                         >
@@ -425,9 +543,9 @@ const ChatDrawer = () => {
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => setIsOpen(false)}
                       className="text-white hover:text-white hover:bg-[#2B4465]"
                     >
