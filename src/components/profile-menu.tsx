@@ -43,6 +43,18 @@ const profileImage = (size: number = 48) => (
   </div>
 )
 
+const countryOptions = [
+  { code: '+1', country: 'US', name: 'United States' },
+  { code: '+1', country: 'CA', name: 'Canada' },
+  { code: '+44', country: 'GB', name: 'United Kingdom' },
+  { code: '+61', country: 'AU', name: 'Australia' },
+  { code: '+49', country: 'DE', name: 'Germany' },
+  { code: '+33', country: 'FR', name: 'France' },
+  { code: '+92', country: 'PK', name: 'Pakistan' },
+  { code: '+86', country: 'CN', name: 'China' },
+  { code: '+81', country: 'JP', name: 'Japan' },
+]
+
 export function ProfileMenu({
   name,
   role,
@@ -57,8 +69,12 @@ export function ProfileMenu({
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false)
   const [isStatusOpen, setIsStatusOpen] = useState(false)
   const [isFollowMeOpen, setIsFollowMeOpen] = useState(false)
+  const [isOfficeCountryOpen, setIsOfficeCountryOpen] = useState(false)
+  const [isPersonalCountryOpen, setIsPersonalCountryOpen] = useState(false)
   const [currentStatus, setCurrentStatus] = useState(initialStatus)
   const [selectedFollowMe, setSelectedFollowMe] = useState(followMeOptions[0])
+  const [officeCountry, setOfficeCountry] = useState(countryOptions[0])
+  const [personalCountry, setPersonalCountry] = useState(countryOptions[0])
   const [profileData, setProfileData] = useState({
     fullName: name,
     officePhone: '(312) 213 - 2131',
@@ -70,6 +86,8 @@ export function ProfileMenu({
     sipPassword: 'X1HBN@US819'
   })
   const menuRef = useRef<HTMLDivElement>(null)
+  const officeCountryRef = useRef<HTMLDivElement>(null)
+  const personalCountryRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -77,6 +95,12 @@ export function ProfileMenu({
         setIsOpen(false)
         setIsStatusOpen(false)
         setIsFollowMeOpen(false)
+      }
+      if (officeCountryRef.current && !officeCountryRef.current.contains(event.target as Node)) {
+        setIsOfficeCountryOpen(false)
+      }
+      if (personalCountryRef.current && !personalCountryRef.current.contains(event.target as Node)) {
+        setIsPersonalCountryOpen(false)
       }
     }
 
@@ -222,17 +246,6 @@ export function ProfileMenu({
 
               <Button
                 variant="ghost"
-                className="w-full justify-between text-sm text-gray-500 hover:text-gray-900"
-              >
-                <div className="flex items-center">
-                  <Settings className="h-4 w-4 mr-2" />
-                  <span>Settings</span>
-                </div>
-                <ChevronDown className="h-4 w-4" />
-              </Button>
-
-              <Button
-                variant="ghost"
                 className="w-full justify-between text-sm text-red-500 hover:text-red-600 hover:bg-red-50"
               >
                 <div className="flex items-center">
@@ -312,9 +325,34 @@ export function ProfileMenu({
                         Office Phone <span className="text-red-500">*</span>
                       </label>
                       <div className="flex space-x-2">
-                        <select className="px-3 py-2 border rounded-md w-24">
-                          <option>🇺🇸 US +1</option>
-                        </select>
+                        <div className="relative" ref={officeCountryRef}>
+                          <button
+                            type="button"
+                            onClick={() => setIsOfficeCountryOpen(!isOfficeCountryOpen)}
+                            className="px-3 py-2 border rounded-md w-32 flex items-center justify-between bg-white hover:bg-gray-50 text-sm"
+                          >
+                            <span className="font-medium">{officeCountry.country} {officeCountry.code}</span>
+                            <ChevronDown className="h-4 w-4 text-gray-400" />
+                          </button>
+                          {isOfficeCountryOpen && (
+                            <div className="absolute top-full left-0 mt-1 w-48 bg-white border rounded-md shadow-lg z-10 max-h-60 overflow-y-auto">
+                              {countryOptions.map((option) => (
+                                <button
+                                  key={option.country}
+                                  type="button"
+                                  onClick={() => {
+                                    setOfficeCountry(option)
+                                    setIsOfficeCountryOpen(false)
+                                  }}
+                                  className="w-full px-3 py-2 text-left hover:bg-gray-50 flex items-center justify-between text-sm"
+                                >
+                                  <span className="font-medium">{option.country}</span>
+                                  <span className="text-gray-600">{option.code}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                         <input
                           type="text"
                           value={profileData.officePhone}
@@ -339,9 +377,34 @@ export function ProfileMenu({
                         Personal Phone <span className="text-red-500">*</span>
                       </label>
                       <div className="flex space-x-2">
-                        <select className="px-3 py-2 border rounded-md w-24">
-                          <option>🇺🇸 US +1</option>
-                        </select>
+                        <div className="relative" ref={personalCountryRef}>
+                          <button
+                            type="button"
+                            onClick={() => setIsPersonalCountryOpen(!isPersonalCountryOpen)}
+                            className="px-3 py-2 border rounded-md w-32 flex items-center justify-between bg-white hover:bg-gray-50 text-sm"
+                          >
+                            <span className="font-medium">{personalCountry.country} {personalCountry.code}</span>
+                            <ChevronDown className="h-4 w-4 text-gray-400" />
+                          </button>
+                          {isPersonalCountryOpen && (
+                            <div className="absolute top-full left-0 mt-1 w-48 bg-white border rounded-md shadow-lg z-10 max-h-60 overflow-y-auto">
+                              {countryOptions.map((option) => (
+                                <button
+                                  key={option.country}
+                                  type="button"
+                                  onClick={() => {
+                                    setPersonalCountry(option)
+                                    setIsPersonalCountryOpen(false)
+                                  }}
+                                  className="w-full px-3 py-2 text-left hover:bg-gray-50 flex items-center justify-between text-sm"
+                                >
+                                  <span className="font-medium">{option.country}</span>
+                                  <span className="text-gray-600">{option.code}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                         <input
                           type="text"
                           value={profileData.personalPhone}

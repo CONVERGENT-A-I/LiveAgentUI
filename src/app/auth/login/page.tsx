@@ -294,8 +294,8 @@ function LoginContent() {
                 Verify Security Code
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-sm mx-auto leading-relaxed">
-                We have sent a 6-digit code to your registered phone no.{' '}
-                <span className="font-semibold text-slate-700">******782</span>. Please enter it below to complete login.
+                We have sent a 6-digit code to your registered email{' '}
+                <span className="font-semibold text-slate-700">{email || 'your email'}</span>. Please enter it below to complete login.
               </p>
             </div>
 

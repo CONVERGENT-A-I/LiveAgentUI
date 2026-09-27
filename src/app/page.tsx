@@ -185,7 +185,7 @@ function HomeContent() {
 
           <div 
             id="meetings-scroll"
-            className="flex overflow-x-auto gap-3 sm:gap-4 pb-4 hide-scrollbar -mx-4 sm:mx-0 px-4 sm:px-0"
+            className="flex overflow-x-auto gap-3 sm:gap-4 pb-4 -mx-4 sm:mx-0 px-4 sm:px-0 scroll-smooth hide-scrollbar"
           >
             {upcomingMeetings.map((meeting, index) => {
               const isStarting = meeting.isStarting
@@ -271,8 +271,15 @@ function HomeContent() {
         <div className="mb-6 sm:mb-8">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg sm:text-xl font-semibold text-[#2B4465]">Stats</h2>
-            <select className="text-sm border rounded-md px-2 py-1 sm:px-3 sm:py-1.5 text-[#2B4465] bg-white">
-              <option>Last 90 Days</option>
+            <select 
+              className="text-sm border rounded-md px-2 py-1 sm:px-3 sm:py-1.5 text-[#2B4465] bg-white"
+              defaultValue="90"
+            >
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
+              <option value="60">Last 60 Days</option>
+              <option value="90">Last 90 Days</option>
+              <option value="365">Last Year</option>
             </select>
           </div>
 
@@ -295,7 +302,13 @@ function HomeContent() {
           <div>
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold text-[#2B4465]">My Tasks</h2>
-              <Button variant="ghost" className="text-[#2B4465]">View All</Button>
+              <Button 
+                variant="ghost" 
+                className="text-[#2B4465]"
+                onClick={() => router.push('/tasks')}
+              >
+                View All
+              </Button>
             </div>
             <div className="bg-white rounded-lg overflow-hidden">
               <table className="w-full">
@@ -330,7 +343,13 @@ function HomeContent() {
           <div>
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold text-[#2B4465]">Recent Call Logs</h2>
-              <Button variant="ghost" className="text-[#2B4465]">View All</Button>
+              <Button 
+                variant="ghost" 
+                className="text-[#2B4465]"
+                onClick={() => router.push('/deskphone')}
+              >
+                View All
+              </Button>
             </div>
             <div className="space-y-4">
               {callLogs.map((log, index) => (
