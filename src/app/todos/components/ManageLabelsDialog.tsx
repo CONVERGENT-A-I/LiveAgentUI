@@ -67,30 +67,33 @@ export function ManageLabelsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Add New Label</DialogTitle>
+        <DialogHeader className="relative pb-4 border-b border-[#E2E7F0]">
+          <div className="flex items-center space-x-2">
+            <div className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full"></div>
+            <DialogTitle className="text-gray-900">Manage Labels</DialogTitle>
+          </div>
         </DialogHeader>
 
         {/* Add New Label Section */}
-        <div className="space-y-4 mb-6">
+        <div className="space-y-4 mb-6 pt-4">
           <div>
-            <div className="text-sm text-gray-600 mb-2">Label Name</div>
+            <div className="text-sm font-medium text-gray-700 mb-2">Label Name</div>
             <Input
               value={newLabelName}
               onChange={(e) => setNewLabelName(e.target.value)}
               placeholder="Enter label name"
-              className="w-full"
+              className="w-full border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
             />
           </div>
 
           <div>
-            <div className="text-sm text-gray-600 mb-2">Label Color</div>
+            <div className="text-sm font-medium text-gray-700 mb-2">Label Color</div>
             <div className="grid grid-cols-6 gap-2">
               {LABEL_COLORS.map((color) => (
                 <button
                   key={color}
-                  className={`w-full aspect-square rounded-lg border-2 ${
-                    selectedColor === color ? 'border-blue-500' : 'border-transparent'
+                  className={`w-full aspect-square rounded-lg border-2 transition-all ${
+                    selectedColor === color ? 'border-[#001A5B] shadow-sm' : 'border-[#E2E7F0] hover:border-gray-300'
                   }`}
                   style={{ backgroundColor: color }}
                   onClick={() => setSelectedColor(color)}
@@ -99,18 +102,21 @@ export function ManageLabelsDialog({
             </div>
           </div>
 
-          <Button onClick={handleAddLabel} className="w-full">
-            Add
+          <Button 
+            onClick={handleAddLabel} 
+            className="w-full bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-md transition-shadow"
+          >
+            Add Label
           </Button>
         </div>
 
         {/* Existing Labels List */}
-        <div className="space-y-2">
-          <div className="text-sm font-medium">Existing Labels</div>
+        <div className="space-y-2 pt-4 border-t border-[#E2E7F0]">
+          <div className="text-sm font-medium text-gray-900">Existing Labels</div>
           {labels.map((label) => (
             <div
               key={label.id}
-              className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50"
+              className="flex items-center justify-between p-3 rounded-lg border border-[#E2E7F0] hover:border-gray-300 hover:shadow-sm transition-all"
             >
               {editingLabel?.id === label.id ? (
                 <div className="flex-1 flex items-center space-x-2">
@@ -119,21 +125,25 @@ export function ManageLabelsDialog({
                     onChange={(e) =>
                       setEditingLabel({ ...editingLabel, name: e.target.value })
                     }
-                    className="flex-1"
+                    className="flex-1 border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
                   />
                   <div className="grid grid-cols-6 gap-1">
                     {LABEL_COLORS.map((color) => (
                       <button
                         key={color}
-                        className={`w-6 h-6 rounded-lg border-2 ${
-                          editingLabel.color === color ? 'border-blue-500' : 'border-transparent'
+                        className={`w-6 h-6 rounded-lg border-2 transition-all ${
+                          editingLabel.color === color ? 'border-[#001A5B]' : 'border-[#E2E7F0]'
                         }`}
                         style={{ backgroundColor: color }}
                         onClick={() => setEditingLabel({ ...editingLabel, color })}
                       />
                     ))}
                   </div>
-                  <Button size="sm" onClick={handleUpdateLabel}>
+                  <Button 
+                    size="sm" 
+                    onClick={handleUpdateLabel}
+                    className="bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-md transition-shadow"
+                  >
                     Save
                   </Button>
                 </div>
@@ -141,16 +151,17 @@ export function ManageLabelsDialog({
                 <>
                   <div className="flex items-center space-x-2">
                     <div
-                      className="w-4 h-4 rounded"
+                      className="w-4 h-4 rounded border border-[#E2E7F0]"
                       style={{ backgroundColor: label.color }}
                     />
-                    <span>{label.name}</span>
+                    <span className="text-sm text-gray-900">{label.name}</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => setEditingLabel(label)}
+                      className="hover:bg-[#001A5B]/5 hover:text-[#001A5B] transition-colors"
                     >
                       Edit
                     </Button>
@@ -158,6 +169,7 @@ export function ManageLabelsDialog({
                       variant="ghost"
                       size="sm"
                       onClick={() => onDeleteLabel(label.id)}
+                      className="hover:bg-red-50 hover:text-red-600 transition-colors"
                     >
                       <X className="h-4 w-4" />
                     </Button>

@@ -55,6 +55,13 @@ interface ScheduleMeetingModalProps {
   onOpenChange: (open: boolean) => void
   preselectedContact?: Contact
   allContacts?: Contact[]
+  onSchedule?: (meeting: {
+    title: string
+    date: Date
+    startTime: string
+    endTime: string
+    participants: Contact[]
+  }) => void
 }
 
 const generateMeetingId = () => {
@@ -73,7 +80,8 @@ export function ScheduleMeetingModal({
   open, 
   onOpenChange,
   preselectedContact,
-  allContacts = []
+  allContacts = [],
+  onSchedule
 }: ScheduleMeetingModalProps) {
   const [meetingTitle, setMeetingTitle] = useState('ConvergentAI Meeting')
   const [meetingId] = useState(generateMeetingId())
@@ -96,10 +104,24 @@ export function ScheduleMeetingModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    
+    if (!selectedDate) {
+      alert('Please select a date for the meeting')
+      return
+    }
+
+    // Parse the start time to create a proper date object
+    const [time, period] = startTime.split(' ')
+    const [hours, minutes] = time.split(':').map(Number)
+    const adjustedHours = period === 'PM' && hours !== 12 ? hours + 12 : period === 'AM' && hours === 12 ? 0 : hours
+    
+    const meetingDateTime = new Date(selectedDate)
+    meetingDateTime.setHours(adjustedHours, minutes, 0, 0)
+
     console.log('Meeting scheduled:', {
       title: meetingTitle,
       id: meetingId,
-      date: selectedDate,
+      date: meetingDateTime,
       startTime,
       endTime,
       allDay,
@@ -108,6 +130,18 @@ export function ScheduleMeetingModal({
       participants: selectedParticipants,
       notification: sendNotification ? { time: notificationTime, unit: notificationUnit } : null
     })
+
+    // Call the onSchedule callback if provided
+    if (onSchedule) {
+      onSchedule({
+        title: meetingTitle,
+        date: meetingDateTime,
+        startTime,
+        endTime,
+        participants: selectedParticipants
+      })
+    }
+
     onOpenChange(false)
   }
 
@@ -138,18 +172,21 @@ export function ScheduleMeetingModal({
   if (showAddParticipants) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl max-h-[80vh]">
-          <DialogHeader>
+        <DialogContent className="max-w-2xl max-h-[80vh] border border-[#E2E7F0] shadow-lg">
+          <DialogHeader className="border-b border-gray-100 pb-4">
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setShowAddParticipants(false)}
-                className="h-8 w-8"
+                className="h-8 w-8 hover:bg-[#001A5B]/10"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-5 w-5 text-[#001A5B]" />
               </Button>
-              <DialogTitle>Add From Contacts</DialogTitle>
+              <DialogTitle className="text-xl font-semibold text-[#001A5B] flex items-center">
+                <span className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+                Add From Contacts
+              </DialogTitle>
             </div>
           </DialogHeader>
 
@@ -161,20 +198,20 @@ export function ScheduleMeetingModal({
                 placeholder="Search name, phone no."
                 value={participantSearch}
                 onChange={(e) => setParticipantSearch(e.target.value)}
-                className="pl-10"
+                className="pl-10 border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
               />
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-6 border-b">
+            <div className="flex gap-6 border-b border-gray-200">
               {(['All', 'Favorites', 'Departments', 'Branches', 'External'] as const).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setAddParticipantTab(tab)}
-                  className={`pb-2 text-sm font-medium ${
+                  className={`pb-2 text-sm font-medium transition-all ${
                     addParticipantTab === tab
-                      ? 'text-blue-600 border-b-2 border-blue-600'
-                      : 'text-gray-500 hover:text-gray-700'
+                      ? 'text-[#001A5B] border-b-2 border-[#001A5B]'
+                      : 'text-gray-500 hover:text-[#001A5B]'
                   }`}
                 >
                   {tab}
@@ -189,14 +226,14 @@ export function ScheduleMeetingModal({
                 return (
                   <div
                     key={contact.id}
-                    className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg cursor-pointer"
+                    className="flex items-center gap-3 p-3 hover:bg-[#001A5B]/5 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-[#E2E7F0]"
                     onClick={() => toggleParticipant(contact)}
                   >
                     <input
                       type="checkbox"
                       checked={!!isSelected}
                       onChange={() => {}}
-                      className="h-4 w-4 rounded border-gray-300"
+                      className="h-4 w-4 rounded border-gray-300 text-[#001A5B] focus:ring-[#001A5B]"
                     />
                     <Image
                       src={contact.avatar || 'https://picsum.photos/id/1011/40/40'}
@@ -206,11 +243,11 @@ export function ScheduleMeetingModal({
                       className="rounded-full"
                     />
                     <div className="flex-1">
-                      <div className="font-medium text-gray-900">{contact.name}</div>
+                      <div className="font-medium text-[#001A5B]">{contact.name}</div>
                       <div className="text-sm text-gray-500">{contact.title}</div>
                     </div>
                     {contact.department && (
-                      <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs">
+                      <span className="px-2 py-1 bg-[#001A5B]/10 text-[#001A5B] rounded text-xs font-medium">
                         {contact.department}
                       </span>
                     )}
@@ -220,15 +257,22 @@ export function ScheduleMeetingModal({
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between pt-4 border-t">
-              <span className="text-sm text-red-600">
+            <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+              <span className="text-sm text-[#001A5B] font-semibold">
                 {selectedParticipants.length} Selected
               </span>
               <div className="flex gap-3">
-                <Button variant="outline" onClick={() => setShowAddParticipants(false)}>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowAddParticipants(false)}
+                  className="border-[#E2E7F0] hover:border-gray-300"
+                >
                   Go Back
                 </Button>
-                <Button onClick={() => setShowAddParticipants(false)}>
+                <Button 
+                  onClick={() => setShowAddParticipants(false)}
+                  className="bg-gradient-to-br from-[#001A5B] to-[#000d2e] text-white hover:shadow-lg transition-all"
+                >
                   Add
                 </Button>
               </div>
@@ -241,25 +285,28 @@ export function ScheduleMeetingModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Schedule A Meeting</DialogTitle>
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto border border-[#E2E7F0] shadow-lg">
+        <DialogHeader className="border-b border-gray-100 pb-4">
+          <DialogTitle className="text-xl font-semibold text-[#001A5B] flex items-center">
+            <span className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+            Schedule A Meeting
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Meeting Title */}
           <div>
-            <Label htmlFor="meetingTitle" className="text-sm text-gray-600">
+            <Label htmlFor="meetingTitle" className="text-sm font-medium text-gray-700">
               Meeting Title
             </Label>
             <Input
               id="meetingTitle"
               value={meetingTitle}
               onChange={(e) => setMeetingTitle(e.target.value)}
-              className="mt-1"
+              className="mt-2 border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
               required
             />
-            <div className="text-xs text-gray-500 mt-1 text-right">
+            <div className="text-xs text-[#001A5B] mt-1.5 text-right font-medium">
               ID: {meetingId}
             </div>
           </div>
@@ -380,7 +427,7 @@ export function ScheduleMeetingModal({
               <button
                 type="button"
                 onClick={() => setShowAddParticipants(true)}
-                className="text-sm text-blue-600 hover:text-blue-700"
+                className="text-sm text-[#001A5B] hover:text-[#000d2e] font-semibold transition-colors"
               >
                 + Add from contacts
               </button>
@@ -390,7 +437,7 @@ export function ScheduleMeetingModal({
               {selectedParticipants.map((participant) => (
                 <div
                   key={participant.id}
-                  className="flex items-center gap-2 px-3 py-2 bg-gray-100 rounded-lg"
+                  className="flex items-center gap-2 px-3 py-2 bg-[#001A5B]/5 border border-[#E2E7F0] rounded-lg"
                 >
                   {participant.avatar && (
                     <Image
@@ -421,9 +468,9 @@ export function ScheduleMeetingModal({
           </div>
 
           {/* Send Notification */}
-          <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
+          <div className="space-y-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
-              <Label htmlFor="notification" className="text-sm font-medium">
+              <Label htmlFor="notification" className="text-sm font-medium text-gray-700">
                 Send a Notification
               </Label>
               <Switch
@@ -434,45 +481,59 @@ export function ScheduleMeetingModal({
             </div>
 
             {sendNotification && (
-              <>
-                <div className="flex items-center gap-2">
-                  <Input
-                    type="number"
-                    value={notificationTime}
-                    onChange={(e) => setNotificationTime(e.target.value)}
-                    className="w-20"
-                    min="1"
-                  />
-                  <Select value={notificationUnit} onValueChange={setNotificationUnit}>
-                    <SelectTrigger className="w-[120px]">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Minutes">Minutes</SelectItem>
-                      <SelectItem value="Hours">Hours</SelectItem>
-                      <SelectItem value="Days">Days</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <span className="text-sm text-gray-600">before meeting starts</span>
-                </div>
-
-                <div className="flex items-start gap-2 text-xs text-gray-500">
-                  <span className="mt-0.5">ℹ️</span>
-                  <p>
-                    A notification will be sent via SMS to external participants with phone no. and via email to internal contacts
-                    and external participant with email.
+              <div className="space-y-3 pt-2">
+                <div className="space-y-2">
+                  <Label className="text-xs text-gray-600 font-medium">
+                    Remind participants
+                  </Label>
+                  <div className="flex items-center gap-3">
+                    <Input
+                      type="number"
+                      value={notificationTime}
+                      onChange={(e) => setNotificationTime(e.target.value)}
+                      className="w-24 text-center font-medium border-[#E2E7F0]"
+                      min="1"
+                    />
+                    <Select value={notificationUnit} onValueChange={setNotificationUnit}>
+                      <SelectTrigger className="w-[140px] border-[#E2E7F0]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Minutes">Minutes</SelectItem>
+                        <SelectItem value="Hours">Hours</SelectItem>
+                        <SelectItem value="Days">Days</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1.5">
+                    before meeting starts
                   </p>
                 </div>
-              </>
+
+                <div className="flex items-start gap-2 text-xs text-gray-500 bg-blue-50 border border-blue-100 rounded-md p-3">
+                  <span className="text-blue-600 mt-0.5">ℹ️</span>
+                  <p className="leading-relaxed">
+                    Notifications will be sent via <span className="font-medium">SMS</span> to external participants with phone numbers and via <span className="font-medium">email</span> to internal contacts and external participants with email addresses.
+                  </p>
+                </div>
+              </div>
             )}
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => onOpenChange(false)}
+              className="border-[#E2E7F0] hover:border-gray-300"
+            >
               Cancel
             </Button>
-            <Button type="submit">
+            <Button 
+              type="submit"
+              className="bg-gradient-to-br from-[#001A5B] to-[#000d2e] text-white hover:shadow-lg transition-all"
+            >
               Schedule
             </Button>
           </div>

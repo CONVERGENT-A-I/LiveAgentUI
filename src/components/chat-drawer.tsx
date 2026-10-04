@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { Button } from './ui/button'
-import { MessageCircle, Search, X, Plus, MessageSquare, ChevronDown, ChevronUp, ArrowLeft, Phone, MoreVertical, Check } from 'lucide-react'
+import { MessageCircle, Search, X, Plus, MessageSquare, ChevronDown, ChevronUp, ArrowLeft, Phone, MoreVertical, Check, GripVertical } from 'lucide-react'
 import { Input } from './ui/input'
 import { Textarea } from './ui/textarea'
 import { Avatar } from './ui/avatar'
@@ -191,6 +191,15 @@ const ChatDrawer = () => {
   const dropdownRef = useRef<HTMLDivElement>(null)
   const { setShowCallBanner, setPhoneNumber } = useCallBanner()
 
+  // Dragging state
+  const [position, setPosition] = useState<number | null>(null) // null means use default (right-6)
+  const [isDragging, setIsDragging] = useState(false)
+  const [dragOffset, setDragOffset] = useState(0)
+  const [hasMoved, setHasMoved] = useState(false) // Track if mouse actually moved
+  const draggableRef = useRef<HTMLDivElement>(null)
+  const gripRef = useRef<HTMLDivElement>(null)
+  const animationFrameRef = useRef<number | null>(null)
+
   useEffect(() => {
     if (!pendingNewChatRecipient) return
     setNewMessageType('chat')
@@ -198,6 +207,85 @@ const ChatDrawer = () => {
     setNewMessageText('')
     clearPendingNewChat()
   }, [pendingNewChatRecipient, clearPendingNewChat])
+
+  // Handle dragging
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (isOpen) return // Don't allow dragging when chat is open
+    
+    // Only allow dragging from the grip icon area
+    if (!gripRef.current?.contains(e.target as Node)) {
+      return
+    }
+    
+    e.preventDefault()
+    e.stopPropagation()
+    
+    const rect = draggableRef.current?.getBoundingClientRect()
+    if (!rect) return
+    
+    // Calculate offset from click position to element's left edge
+    const offset = e.clientX - rect.left
+    setDragOffset(offset)
+    setIsDragging(true)
+    setHasMoved(false) // Reset movement tracking
+  }
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!isDragging || !draggableRef.current) return
+
+    // Mark that the user has moved the mouse
+    setHasMoved(true)
+
+    // Cancel any pending animation frame
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current)
+    }
+
+    // Use requestAnimationFrame for smooth 60fps updates
+    animationFrameRef.current = requestAnimationFrame(() => {
+      if (!draggableRef.current) return
+
+      const buttonWidth = draggableRef.current.offsetWidth
+      const windowWidth = window.innerWidth
+      
+      // Calculate new left position based on mouse position minus offset
+      const newLeft = e.clientX - dragOffset
+      
+      // Constrain to window bounds (with padding)
+      const minLeft = 24 // 24px padding from left
+      const maxLeft = windowWidth - buttonWidth - 24 // 24px padding from right
+      
+      const constrainedLeft = Math.max(minLeft, Math.min(maxLeft, newLeft))
+      
+      setPosition(constrainedLeft)
+    })
+  }
+
+  const handleMouseUp = () => {
+    setIsDragging(false)
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current)
+      animationFrameRef.current = null
+    }
+  }
+
+  useEffect(() => {
+    if (isDragging) {
+      // Prevent text selection while dragging
+      document.body.style.userSelect = 'none'
+      document.body.style.cursor = 'grabbing'
+      
+      window.addEventListener('mousemove', handleMouseMove)
+      window.addEventListener('mouseup', handleMouseUp)
+      
+      return () => {
+        document.body.style.userSelect = ''
+        document.body.style.cursor = ''
+        window.removeEventListener('mousemove', handleMouseMove)
+        window.removeEventListener('mouseup', handleMouseUp)
+      }
+    }
+  }, [isDragging, dragOffset])
 
   // Filter contacts based on search
   useEffect(() => {
@@ -323,51 +411,103 @@ const ChatDrawer = () => {
     }
   }
 
+  // Calculate position styles
+  const getPositionStyles = () => {
+    if (position !== null) {
+      // When open, ensure the 500px drawer fits within viewport
+      if (isOpen) {
+        const drawerWidth = 500
+        const windowWidth = window.innerWidth
+        const buttonWidth = draggableRef.current?.offsetWidth || 150
+        
+        // Calculate if drawer would overflow on the right
+        const wouldOverflowRight = position + drawerWidth > windowWidth - 24
+        
+        // If it would overflow, align drawer to right edge with padding
+        if (wouldOverflowRight) {
+          return {
+            right: '1.5rem', // 24px padding
+            left: 'auto',
+          }
+        }
+        
+        // Otherwise use the button position
+        return {
+          left: `${position}px`,
+          right: 'auto',
+        }
+      }
+      
+      // When closed, use exact position
+      return {
+        left: `${position}px`,
+        right: 'auto',
+      }
+    }
+    // Default position - right corner
+    return {
+      right: '1.5rem', // right-6 (24px)
+      left: 'auto',
+    }
+  }
+
   return (
-    <div className={`fixed z-50 transition-all duration-300 ${isOpen ? 'bottom-0 right-6' : 'bottom-5 right-6'}`}>
+    <div 
+      ref={draggableRef}
+      className={`fixed z-50 ${isOpen ? 'bottom-0' : 'bottom-5'} ${isDragging ? 'cursor-grabbing' : ''}`}
+      style={{
+        ...getPositionStyles(),
+        transition: isDragging ? 'none' : 'all 0.3s ease',
+        willChange: isDragging ? 'transform' : 'auto',
+      }}
+    >
       {isOpen ? (
-        <div className="bg-white rounded-t-2xl shadow-lg w-[500px] flex flex-col h-[600px]">
+        <div className="bg-white rounded-t-2xl shadow-2xl border border-gray-200 w-[500px] flex flex-col h-[600px] overflow-hidden">
           {selectedChat ? (
             <div className="flex flex-col h-full">
-              <div className="bg-[#1A2A40] p-4 border-b border-[#2B4465] rounded-t-2xl">
+              <div className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] p-4 border-b border-[#001A5B]/20">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => setSelectedChat(null)}
-                      className="text-white hover:text-white hover:bg-[#2B4465] p-2"
+                      className="text-white hover:text-white hover:bg-white/10 p-2 rounded-lg transition-all"
                     >
                       <ArrowLeft className="h-4 w-4" />
                     </Button>
                     <div className="flex items-center space-x-3">
-                      <Avatar className="h-8 w-8">
+                      <Avatar className="h-10 w-10 ring-2 ring-white/20">
                         <AvatarImage src={selectedChat.avatar || '/placeholder-avatar.jpg'} />
                       </Avatar>
                       <div>
-                        <h2 className="text-white font-medium">{selectedChat.sender}</h2>
+                        <h2 className="text-white font-semibold">{selectedChat.sender}</h2>
                         {selectedChat.department && (
-                          <p className="text-gray-400 text-sm">{selectedChat.department}</p>
+                          <p className="text-white/70 text-xs">{selectedChat.department}</p>
                         )}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-1">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="text-white hover:text-white hover:bg-[#2B4465]"
+                      className="text-white hover:text-white hover:bg-white/10 rounded-lg transition-all h-9 w-9"
                       onClick={handlePhoneClick}
                     >
                       <Phone className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="text-white hover:text-white hover:bg-[#2B4465]">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="text-white hover:text-white hover:bg-white/10 rounded-lg transition-all h-9 w-9"
+                    >
                       <MoreVertical className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
               </div>
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50/50">
                 {selectedChat.messages?.map((message: ChatMessage) => (
                   <div key={message.id} className={`flex flex-col ${message.isOutgoing ? 'items-end' : 'items-start'}`}>
                     {message.date && (
@@ -375,11 +515,11 @@ const ChatDrawer = () => {
                         {message.date}
                       </div>
                     )}
-                    <div className={`max-w-[80%] ${message.isOutgoing ? 'bg-[#1A2A40] text-white rounded-l-lg rounded-tr-lg' : 'bg-gray-100 rounded-r-lg rounded-tl-lg'}`}>
+                    <div className={`max-w-[75%] ${message.isOutgoing ? 'bg-gradient-to-r from-[#001A5B] to-[#000d2e] text-white rounded-2xl rounded-br-sm shadow-sm' : 'bg-white border border-gray-200 text-gray-900 rounded-2xl rounded-bl-sm shadow-sm'}`}>
                       {message.image ? (
-                        <img src={message.image} alt="Chat attachment" className="rounded-lg max-w-[200px]" />
+                        <img src={message.image} alt="Chat attachment" className="rounded-xl max-w-[200px]" />
                       ) : (
-                        <p className="p-3 text-sm">{message.text}</p>
+                        <p className="px-4 py-2.5 text-sm leading-relaxed">{message.text}</p>
                       )}
                     </div>
                     <span className="text-xs text-gray-400 mt-1">{message.time}</span>
@@ -394,18 +534,18 @@ const ChatDrawer = () => {
                   </div>
                 )}
               </div>
-              <div className="p-4 border-t">
+              <div className="p-4 border-t border-gray-200 bg-white">
                 <div className="flex items-center space-x-2">
                   <Input
                     placeholder="Type a message..."
                     value={currentMessage}
                     onChange={(e) => setCurrentMessage(e.target.value)}
-                    className="flex-1"
+                    className="flex-1 border-gray-300 focus:border-[#001A5B] focus:ring-[#001A5B]/20"
                     onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                   />
                   <Button
                     onClick={handleSendMessage}
-                    className="bg-[#1A2A40] hover:bg-[#2B4465]"
+                    className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] hover:shadow-lg transition-all px-6"
                   >
                     Send
                   </Button>
@@ -414,17 +554,17 @@ const ChatDrawer = () => {
             </div>
           ) : composingType ? (
             <div className="flex flex-col h-full">
-              <div className="bg-[#1A2A40] p-4 border-b border-[#2B4465] rounded-t-2xl">
+              <div className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] p-4 border-b border-[#001A5B]/20">
                 <div className="flex items-center space-x-4 text-white">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setNewMessageType(null)}
-                    className="text-white hover:text-white hover:bg-[#2B4465] p-2"
+                    className="text-white hover:text-white hover:bg-white/10 p-2 rounded-lg transition-all"
                   >
                     <ArrowLeft className="h-4 w-4" />
                   </Button>
-                  <h2 className="text-lg font-medium">
+                  <h2 className="text-lg font-semibold">
                     New {composingType === 'sms' ? 'SMS' : 'Chat'}
                   </h2>
                 </div>
@@ -481,27 +621,27 @@ const ChatDrawer = () => {
                   />
                 </div>
                 <Button
-                  className="mt-4 bg-[#1A2A40] hover:bg-[#2B4465]"
+                  className="mt-4 w-full bg-gradient-to-r from-[#001A5B] to-[#000d2e] hover:shadow-lg transition-all"
                   onClick={handleSendMessage}
                 >
-                  Send
+                  Send Message
                 </Button>
               </div>
             </div>
           ) : (
             <>
-              <div className="bg-[#1A2A40] p-4 border-b border-[#2B4465] rounded-t-2xl">
+              <div className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] p-4 border-b border-[#001A5B]/20">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex space-x-2">
                     <Button
                       variant={activeTab === 'chat' ? 'secondary' : 'ghost'}
                       size="sm"
                       onClick={() => setActiveTab('chat')}
-                      className={`relative ${activeTab === 'chat' ? '' : 'text-white hover:text-white hover:bg-[#2B4465]'}`}
+                      className={`relative rounded-lg transition-all ${activeTab === 'chat' ? 'bg-white/20 text-white hover:bg-white/25' : 'text-white/80 hover:text-white hover:bg-white/10'}`}
                     >
                       <MessageCircle className="h-4 w-4 mr-2" />
                       Chat
-                      <span className="absolute -top-1 -right-1 bg-gray-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                      <span className="absolute -top-1 -right-1 bg-[#001A5B] text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-semibold shadow-sm border border-white/30">
                         6
                       </span>
                     </Button>
@@ -509,12 +649,12 @@ const ChatDrawer = () => {
                       variant={activeTab === 'sms' ? 'secondary' : 'ghost'}
                       size="sm"
                       onClick={() => setActiveTab('sms')}
-                      className={`relative ${activeTab === 'sms' ? '' : 'text-white hover:text-white hover:bg-[#2B4465]'}`}
+                      className={`relative rounded-lg transition-all ${activeTab === 'sms' ? 'bg-white/20 text-white hover:bg-white/25' : 'text-white/80 hover:text-white hover:bg-white/10'}`}
                     >
                       <MessageSquare className="h-4 w-4 mr-2" />
                       SMS
                       {unreadCount > 0 && (
-                        <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                        <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-semibold shadow-sm">
                           {unreadCount}
                         </span>
                       )}
@@ -526,19 +666,19 @@ const ChatDrawer = () => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-white hover:text-white hover:bg-[#2B4465]"
+                          className="text-white hover:text-white hover:bg-white/10 rounded-lg transition-all"
                         >
                           <Plus className="h-4 w-4 mr-1" />
                           New
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-[160px]">
-                        <DropdownMenuItem onClick={() => handleNewMessage('chat')} className="flex items-center">
-                          <MessageCircle className="h-4 w-4 mr-2" />
+                      <DropdownMenuContent align="end" className="w-[160px] border-gray-200">
+                        <DropdownMenuItem onClick={() => handleNewMessage('chat')} className="flex items-center cursor-pointer">
+                          <MessageCircle className="h-4 w-4 mr-2 text-[#001A5B]" />
                           <span>New Chat</span>
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleNewMessage('sms')} className="flex items-center">
-                          <MessageSquare className="h-4 w-4 mr-2" />
+                        <DropdownMenuItem onClick={() => handleNewMessage('sms')} className="flex items-center cursor-pointer">
+                          <MessageSquare className="h-4 w-4 mr-2 text-[#001A5B]" />
                           <span>New SMS</span>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -547,19 +687,19 @@ const ChatDrawer = () => {
                       variant="ghost"
                       size="sm"
                       onClick={() => setIsOpen(false)}
-                      className="text-white hover:text-white hover:bg-[#2B4465]"
+                      className="text-white hover:text-white hover:bg-white/10 rounded-lg transition-all h-8 w-8 p-0"
                     >
                       <ChevronDown className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
                 <div className="relative">
-                  <Search className="h-4 w-4 absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <Search className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" />
                   <Input
-                    placeholder="Search..."
+                    placeholder="Search conversations..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-8 h-8 bg-[#2B4465] border-[#2B4465] text-white placeholder:text-gray-400"
+                    className="pl-9 h-9 bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/15 focus:border-white/30 rounded-lg"
                   />
                 </div>
               </div>
@@ -567,19 +707,19 @@ const ChatDrawer = () => {
                 {filteredMessages.map((message) => (
                   <div
                     key={message.id}
-                    className="p-3 border-b hover:bg-gray-50 cursor-pointer flex items-start justify-between"
+                    className="p-3.5 border-b border-gray-100 hover:bg-[#001A5B]/5 cursor-pointer flex items-start justify-between transition-colors group"
                     onClick={() => handleChatSelect(message)}
                   >
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center space-x-2">
-                        <span className="font-medium truncate">{message.sender}</span>
+                      <div className="flex items-center space-x-2 mb-1">
+                        <span className="font-semibold text-gray-900 truncate text-sm">{message.sender}</span>
                         {message.isNew && (
-                          <span className="bg-blue-100 text-blue-600 text-xs px-1.5 rounded">New</span>
+                          <span className="bg-[#001A5B]/10 text-[#001A5B] text-xs px-2 py-0.5 rounded-full font-medium">New</span>
                         )}
                       </div>
                       <p className="text-sm text-gray-600 truncate">{message.text}</p>
                     </div>
-                    <span className="text-xs text-gray-500 whitespace-nowrap ml-2">{message.time}</span>
+                    <span className="text-xs text-gray-400 whitespace-nowrap ml-3 group-hover:text-[#001A5B] transition-colors">{message.time}</span>
                   </div>
                 ))}
               </div>
@@ -588,12 +728,27 @@ const ChatDrawer = () => {
         </div>
       ) : (
         <button
-          onClick={() => setIsOpen(true)}
-          className="group relative flex items-center gap-2.5 px-4 py-2.5 bg-gradient-to-r from-[#1A2A40] to-[#2B4465] hover:from-[#152336] hover:to-[#223652] text-white rounded-full shadow-[0_10px_25px_-5px_rgba(26,42,64,0.4),0_8px_10px_-6px_rgba(26,42,64,0.3)] hover:shadow-[0_15px_30px_-5px_rgba(26,42,64,0.5)] border border-white/10 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+          onMouseDown={handleMouseDown}
+          onClick={(e) => {
+            // Only open if user didn't drag (just clicked)
+            if (!hasMoved) {
+              setIsOpen(true)
+            }
+          }}
+          className={`group relative flex items-center gap-2.5 px-4 py-2.5 bg-gradient-to-r from-[#001A5B] to-[#000d2e] hover:from-[#001a5b]/90 hover:to-[#000d2e]/90 text-white rounded-full shadow-lg hover:shadow-xl border border-white/10 ${!isDragging && 'hover:-translate-y-0.5'} active:translate-y-0 cursor-pointer`}
+          style={{
+            transition: isDragging ? 'box-shadow 0.2s ease' : 'all 0.2s ease',
+          }}
         >
+          <div 
+            ref={gripRef}
+            className={`relative flex items-center justify-center ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+          >
+            <GripVertical className="h-4 w-4 text-gray-400 group-hover:text-gray-300 transition-colors duration-200 mr-1" />
+          </div>
           <div className="relative flex items-center justify-center">
             <MessageSquare className="h-4 w-4 text-sky-300 group-hover:scale-110 transition-transform duration-200" />
-            <span className="absolute -top-1 -right-1 w-2 h-2 bg-emerald-400 rounded-full ring-2 ring-[#1A2A40]" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 bg-emerald-400 rounded-full ring-2 ring-[#001A5B]" />
           </div>
           <span className="font-medium text-sm tracking-wide">Chat</span>
           {unreadCount > 0 && (

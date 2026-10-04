@@ -338,13 +338,16 @@ export default function ESignPage() {
   })
 
   return (
-    <div className="flex-1">
-      <div className="border-b border-gray-200">
+    <div className="flex-1 bg-gradient-to-br from-blue-50/30 via-slate-50 to-gray-50">
+      <div className="border-b border-gray-200 bg-white shadow-sm">
         <div className="px-6 py-4">
           <div className="flex justify-between items-center mb-4">
             <div>
-              <h1 className="text-2xl font-semibold text-gray-900">eSign</h1>
-              <p className="text-sm text-gray-500">Templates & Documents</p>
+              <h1 className="text-2xl font-semibold text-[#001A5B] flex items-center">
+                <span className="w-1 h-8 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+                eSign
+              </h1>
+              <p className="text-sm text-gray-500 ml-4">Templates & Documents</p>
             </div>
           </div>
         </div>
@@ -354,13 +357,13 @@ export default function ESignPage() {
       <div className="grid grid-cols-2 gap-4 p-6">
         <Link href="/esign/start" className="block">
           <Button
-            className="flex items-center justify-between p-6 w-full bg-[#2B4465] text-white rounded-lg hover:bg-[#1a2a3f] hover:text-white"
+            className="flex items-center justify-between p-6 w-full bg-gradient-to-br from-[#001A5B] to-[#000d2e] text-white rounded-xl hover:shadow-lg transition-all"
             variant="ghost"
           >
             <div className="flex items-center">
               <FileText className="h-6 w-6 mr-3" />
               <div>
-                <div className="text-lg font-medium">Start an eSign</div>
+                <div className="text-lg font-semibold">Start an eSign</div>
               </div>
             </div>
             <ArrowRight className="h-5 w-5" />
@@ -369,13 +372,13 @@ export default function ESignPage() {
 
         <Link href="/esign/templates" className="block">
           <Button
-            className="flex items-center justify-between p-6 w-full bg-white text-[#2B4465] rounded-lg hover:bg-gray-50 border border-gray-200"
+            className="flex items-center justify-between p-6 w-full bg-white text-[#001A5B] rounded-xl hover:shadow-lg transition-all border-2 border-[#001A5B]/30 hover:border-[#001A5B]/50 shadow-sm"
             variant="ghost"
           >
             <div className="flex items-center">
               <FileText className="h-6 w-6 mr-3" />
               <div>
-                <div className="text-lg font-medium">Templates</div>
+                <div className="text-lg font-semibold">Templates</div>
               </div>
             </div>
             <ArrowRight className="h-5 w-5" />
@@ -393,7 +396,7 @@ export default function ESignPage() {
             <input
               type="text"
               placeholder="Search document, assignee, customer"
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2.5 border border-[#001A5B]/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#001A5B]/50 focus:border-transparent transition-all"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -404,13 +407,13 @@ export default function ESignPage() {
             <Button
               variant="outline"
               size="sm"
-              className="flex items-center space-x-2"
+              className="flex items-center space-x-2 border-[#E2E7F0] hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 transition-all"
               onClick={() => {
                 closeAllDropdowns()
                 setShowDateFilter(!showDateFilter)
               }}
             >
-              <Calendar className="h-4 w-4 text-gray-500" />
+              <Calendar className="h-4 w-4 text-[#001A5B]" />
               <span>
                 {selectedDateRange
                   ? selectedDateRange.name
@@ -504,22 +507,22 @@ export default function ESignPage() {
             )}
           </div>
 
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" className="border-[#E2E7F0] hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 transition-all">
             Export
           </Button>
 
           <Button 
             variant="outline" 
             size="sm" 
-            className="flex items-center space-x-2"
+            className="flex items-center space-x-2 border-[#E2E7F0] hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 transition-all"
             onClick={() => setShowFilters(!showFilters)}
           >
-            <Filter className={cn("h-4 w-4", showFilters && "text-blue-600")} />
+            <Filter className={cn("h-4 w-4", showFilters && "text-[#001A5B]")} />
             <span>Filters</span>
             {(selectedAssignees.length > 0 || selectedCustomers.length > 0 || 
               selectedStatuses.length > 0 || selectedTemplates.length > 0 || 
               selectedTypes.length > 0) && (
-              <div className="w-5 h-5 rounded-full bg-blue-500 text-white text-xs flex items-center justify-center">
+              <div className="w-5 h-5 rounded-full bg-[#001A5B] text-white text-xs flex items-center justify-center font-semibold">
                 {[selectedAssignees.length, selectedCustomers.length, selectedStatuses.length, 
                   selectedTemplates.length, selectedTypes.length]
                   .filter(length => length > 0).length}

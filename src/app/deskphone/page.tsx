@@ -209,7 +209,7 @@ export default function DeskphonePage() {
     })
 
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen bg-gradient-to-br from-blue-50/30 via-slate-50 to-gray-50">
       {/* Main Content */}
       <div className="flex flex-1">
         {/* Dialer Section */}
@@ -249,6 +249,7 @@ export default function DeskphonePage() {
                 onClick={simulateIncomingCall}
                 variant="outline"
                 size="sm"
+                className="border-[#001A5B]/30 hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 text-[#001A5B]"
               >
                 Simulate Incoming Call (Demo)
               </Button>
@@ -257,13 +258,16 @@ export default function DeskphonePage() {
         </div>
 
         {/* Recent Calls Sidebar */}
-        <div className="w-80 border-l border-gray-200 bg-white">
+        <div className="w-80 border-l border-gray-200 bg-white shadow-lg">
           <div className="p-4">
             {/* Header */}
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-medium">Recents</h2>
+              <h2 className="font-semibold text-[#001A5B] flex items-center">
+                <span className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+                Recents
+              </h2>
               <Select value={timeFilter} onValueChange={setTimeFilter}>
-                <SelectTrigger className="h-auto w-auto border-0 bg-transparent p-0 text-sm text-gray-500 shadow-none">
+                <SelectTrigger className="h-auto w-auto border-0 bg-transparent p-0 text-sm text-gray-500 shadow-none hover:text-[#001A5B]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -282,7 +286,7 @@ export default function DeskphonePage() {
                   placeholder="Search recent calls..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-9 pl-9"
+                  className="h-9 pl-9 border-[#001A5B]/30 focus:border-[#001A5B]/50 focus:ring-[#001A5B]/50"
                 />
               </div>
             </div>
@@ -293,6 +297,7 @@ export default function DeskphonePage() {
                 variant={selectedCallType === 'all' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedCallType('all')}
+                className={selectedCallType === 'all' ? 'bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg' : 'border-[#001A5B]/30 hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 text-[#001A5B]'}
               >
                 All
               </Button>
@@ -300,6 +305,7 @@ export default function DeskphonePage() {
                 variant={selectedCallType === 'outgoing' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedCallType('outgoing')}
+                className={selectedCallType === 'outgoing' ? 'bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg' : 'border-[#001A5B]/30 hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 text-[#001A5B]'}
               >
                 Outgoing
               </Button>
@@ -307,6 +313,7 @@ export default function DeskphonePage() {
                 variant={selectedCallType === 'incoming' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedCallType('incoming')}
+                className={selectedCallType === 'incoming' ? 'bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg' : 'border-[#001A5B]/30 hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 text-[#001A5B]'}
               >
                 Incoming
               </Button>
@@ -314,17 +321,18 @@ export default function DeskphonePage() {
                 variant={selectedCallType === 'missed' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedCallType('missed')}
+                className={selectedCallType === 'missed' ? 'bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg' : 'border-[#001A5B]/30 hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 text-[#001A5B]'}
               >
                 Missed
               </Button>
             </div>
 
             {/* Call List */}
-            <div className="space-y-3">
+            <div className="space-y-2">
               {filteredCalls.map((call) => (
                 <div
                   key={call.id}
-                  className="flex items-start gap-3 rounded-lg p-2 hover:bg-gray-50"
+                  className="flex items-start gap-3 rounded-xl p-3 border border-[#001A5B]/30 shadow-sm hover:shadow-md hover:border-[#001A5B]/50 transition-all duration-200 bg-white"
                 >
                   <Phone
                     className={`mt-1 h-4 w-4 ${
@@ -332,17 +340,17 @@ export default function DeskphonePage() {
                         ? 'text-red-500'
                         : call.type === 'incoming'
                         ? 'text-green-500'
-                        : 'text-blue-500'
+                        : 'text-[#001A5B]'
                     }`}
                   />
                   <div className="flex-1">
                     <div className="flex justify-between">
                       <div>
                         {call.name && (
-                          <div className="font-medium text-gray-900">{call.name}</div>
+                          <div className="font-medium text-[#001A5B]">{call.name}</div>
                         )}
-                        <div className="text-sm text-gray-500">{call.number}</div>
-                        <div className="text-xs text-gray-400">VIA {call.via}</div>
+                        <div className="text-sm text-gray-600">{call.number}</div>
+                        <div className="text-xs text-gray-400 mt-0.5">VIA {call.via}</div>
                       </div>
                       <div className="text-sm text-gray-500">{call.time}</div>
                     </div>

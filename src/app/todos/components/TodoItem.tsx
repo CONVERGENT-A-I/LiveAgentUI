@@ -17,7 +17,7 @@ export function TodoItem({ todo, onStatusChange, onSelect, labels }: TodoItemPro
 
   return (
     <div 
-      className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-sm transition-shadow cursor-pointer"
+      className="bg-white rounded-lg border border-[#E2E7F0] shadow-sm p-4 hover:shadow-md hover:border-gray-300 transition-all cursor-pointer"
       onClick={() => onSelect(todo)}
     >
       <div className="flex items-start justify-between">
@@ -42,7 +42,7 @@ export function TodoItem({ todo, onStatusChange, onSelect, labels }: TodoItemPro
           </div>
           <h3 className="text-sm font-medium text-gray-900 mb-1">{todo.title}</h3>
           <div className="flex items-center space-x-4 mb-2">
-            <button className="flex items-center space-x-1 text-gray-500 text-sm">
+            <button className="flex items-center space-x-1 text-gray-500 text-sm hover:text-[#001A5B] transition-colors">
               <Calendar className="h-4 w-4" />
               <span>{todo.dueDate}</span>
             </button>
@@ -74,7 +74,7 @@ export function TodoItem({ todo, onStatusChange, onSelect, labels }: TodoItemPro
             ))}
 
             {!todo.labels?.length && (
-              <button className="text-gray-500 text-sm hover:text-gray-700">
+              <button className="text-gray-500 text-sm hover:text-[#001A5B] transition-colors">
                 + Add Label
               </button>
             )}
@@ -83,7 +83,7 @@ export function TodoItem({ todo, onStatusChange, onSelect, labels }: TodoItemPro
 
         <div className="flex items-center space-x-2">
           <button 
-            className="text-gray-500 hover:text-gray-700 flex items-center space-x-1"
+            className="text-gray-500 hover:text-[#001A5B] flex items-center space-x-1 transition-colors"
             onClick={(e) => {
               e.stopPropagation()
               onStatusChange(todo.id, 'In Review')
@@ -92,7 +92,7 @@ export function TodoItem({ todo, onStatusChange, onSelect, labels }: TodoItemPro
             <span className="text-sm">Move to Review</span>
           </button>
           <button 
-            className="text-gray-500 hover:text-gray-700 flex items-center space-x-1"
+            className="text-gray-500 hover:text-[#001A5B] flex items-center space-x-1 transition-colors"
             onClick={(e) => {
               e.stopPropagation()
               onStatusChange(todo.id, 'Done')

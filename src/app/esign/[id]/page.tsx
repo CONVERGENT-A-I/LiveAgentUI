@@ -261,33 +261,42 @@ export default function ESignDetailPage({ params }: PageProps) {
                   </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-4 pt-4 border-t border-gray-200">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <Switch defaultChecked />
-                      <span className="text-sm">Send a Notification</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Input className="w-16" defaultValue="30" />
-                      <Select defaultValue="minutes">
-                        <SelectTrigger className="w-32">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="minutes">Minutes</SelectItem>
-                          <SelectItem value="hours">Hours</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <span className="text-sm text-gray-500">before meeting starts</span>
-                    </div>
+                    <span className="text-sm font-medium text-gray-900">Send a Notification</span>
+                    <Switch defaultChecked />
                   </div>
 
-                  <div>
-                    <label className="text-sm text-gray-600">Send Via</label>
-                    <div className="flex space-x-4">
-                      <Button variant="outline" className="flex-1">Email</Button>
-                      <Button variant="outline" className="flex-1">Phone</Button>
-                      <Button variant="outline" className="flex-1">Both</Button>
+                  <div className="space-y-3 pl-1">
+                    <div>
+                      <label className="text-xs text-gray-600 font-medium block mb-2">
+                        Remind participants
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <Input 
+                          className="w-20 text-center font-medium border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent" 
+                          defaultValue="30" 
+                        />
+                        <Select defaultValue="minutes">
+                          <SelectTrigger className="w-[110px] border-[#E2E7F0] focus:ring-[#001A5B]/30">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="minutes">Minutes</SelectItem>
+                            <SelectItem value="hours">Hours</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1.5">before meeting starts</p>
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-gray-600 font-medium block mb-2">Send Via</label>
+                      <div className="flex gap-2">
+                        <Button variant="outline" className="flex-1 text-xs border-[#E2E7F0] hover:border-gray-300 hover:shadow-sm transition-all">Email</Button>
+                        <Button variant="outline" className="flex-1 text-xs border-[#E2E7F0] hover:border-gray-300 hover:shadow-sm transition-all">Phone</Button>
+                        <Button variant="outline" className="flex-1 text-xs border-[#E2E7F0] hover:border-gray-300 hover:shadow-sm transition-all">Both</Button>
+                      </div>
                     </div>
                   </div>
                 </div>

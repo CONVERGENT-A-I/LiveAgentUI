@@ -76,16 +76,19 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Add New Contact</DialogTitle>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto border border-[#E2E7F0] shadow-lg">
+        <DialogHeader className="border-b border-gray-100 pb-4">
+          <DialogTitle className="text-xl font-semibold text-[#001A5B] flex items-center">
+            <span className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+            Add New Contact
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Contact Type Tabs */}
           <div>
-            <Label className="text-sm text-gray-600 mb-2 block">Contact type</Label>
-            <div className="grid grid-cols-3 gap-2">
+            <Label className="text-sm font-medium text-gray-700 mb-3 block">Contact type</Label>
+            <div className="grid grid-cols-3 gap-3">
               {(['Internal', 'External', 'Notary'] as ContactType[]).map((type) => (
                 <button
                   key={type}
@@ -94,10 +97,10 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                     setContactType(type)
                     resetCustomInputs()
                   }}
-                  className={`py-2 px-4 rounded-md text-sm font-medium transition-colors ${
+                  className={`py-3 px-4 rounded-lg text-sm font-medium transition-all duration-200 ${
                     contactType === type
-                      ? 'bg-blue-50 text-blue-700 border-2 border-blue-600'
-                      : 'bg-gray-50 text-gray-700 border-2 border-transparent hover:bg-gray-100'
+                      ? 'bg-gradient-to-br from-[#001A5B] to-[#000d2e] text-white shadow-md'
+                      : 'bg-white text-gray-700 border border-[#E2E7F0] hover:border-gray-300 hover:shadow-sm'
                   }`}
                 >
                   {type}
@@ -107,8 +110,11 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
           </div>
 
           {/* Personal Info Section */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900">Personal Info</h3>
+          <div className="space-y-4 p-5 bg-gray-50/50 rounded-lg border border-[#E2E7F0]">
+            <h3 className="font-semibold text-[#001A5B] flex items-center">
+              <span className="w-1 h-5 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+              Personal Info
+            </h3>
 
             {contactType === 'Internal' && (
               <>
@@ -141,6 +147,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                               setShowAddNewTitle(false)
                               setCustomTitle('')
                             }}
+                            className="bg-gradient-to-br from-[#001A5B] to-[#000d2e] text-white hover:shadow-md"
                           >
                             Add
                           </Button>
@@ -152,6 +159,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                               setShowAddNewTitle(false)
                               setCustomTitle('')
                             }}
+                            className="border-[#E2E7F0] hover:border-gray-300"
                           >
                             Cancel
                           </Button>
@@ -172,7 +180,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                               {title}
                             </SelectItem>
                           ))}
-                          <SelectItem value="add-new" className="text-blue-600 font-medium">
+                          <SelectItem value="add-new" className="text-[#001A5B] font-semibold">
                             + Add New Title
                           </SelectItem>
                         </SelectContent>
@@ -201,6 +209,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                               setShowAddNewDepartment(false)
                               setCustomDepartment('')
                             }}
+                            className="bg-gradient-to-br from-[#001A5B] to-[#000d2e] text-white hover:shadow-md"
                           >
                             Add
                           </Button>
@@ -212,6 +221,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                               setShowAddNewDepartment(false)
                               setCustomDepartment('')
                             }}
+                            className="border-[#E2E7F0] hover:border-gray-300"
                           >
                             Cancel
                           </Button>
@@ -231,7 +241,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                           <SelectItem value="marketing">Marketing</SelectItem>
                           <SelectItem value="operations">Operations</SelectItem>
                           <SelectItem value="hr">Human Resources</SelectItem>
-                          <SelectItem value="add-new" className="text-blue-600 font-medium">
+                          <SelectItem value="add-new" className="text-[#001A5B] font-semibold">
                             + Add New Department
                           </SelectItem>
                         </SelectContent>
@@ -262,6 +272,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                               setShowAddNewBranch(false)
                               setCustomBranch({ name: '', location: '' })
                             }}
+                            className="bg-gradient-to-br from-[#001A5B] to-[#000d2e] text-white hover:shadow-md"
                           >
                             Add
                           </Button>
@@ -273,6 +284,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                               setShowAddNewBranch(false)
                               setCustomBranch({ name: '', location: '' })
                             }}
+                            className="border-[#E2E7F0] hover:border-gray-300"
                           >
                             Cancel
                           </Button>
@@ -290,7 +302,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                         <SelectContent>
                           <SelectItem value="branch-a">Branch Title A</SelectItem>
                           <SelectItem value="branch-b">Branch Title B</SelectItem>
-                          <SelectItem value="add-new" className="text-blue-600 font-medium">
+                          <SelectItem value="add-new" className="text-[#001A5B] font-semibold">
                             + Add New Branch
                           </SelectItem>
                         </SelectContent>
@@ -362,7 +374,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                               {title}
                             </SelectItem>
                           ))}
-                          <SelectItem value="add-new" className="text-blue-600 font-medium">
+                          <SelectItem value="add-new" className="text-[#001A5B] font-semibold">
                             + Add New Title
                           </SelectItem>
                         </SelectContent>
@@ -391,6 +403,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                               setShowAddNewDepartment(false)
                               setCustomDepartment('')
                             }}
+                            className="bg-gradient-to-br from-[#001A5B] to-[#000d2e] text-white hover:shadow-md"
                           >
                             Add
                           </Button>
@@ -402,6 +415,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                               setShowAddNewDepartment(false)
                               setCustomDepartment('')
                             }}
+                            className="border-[#E2E7F0] hover:border-gray-300"
                           >
                             Cancel
                           </Button>
@@ -420,7 +434,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
                           <SelectItem value="sales">Sales</SelectItem>
                           <SelectItem value="marketing">Marketing</SelectItem>
                           <SelectItem value="operations">Operations</SelectItem>
-                          <SelectItem value="add-new" className="text-blue-600 font-medium">
+                          <SelectItem value="add-new" className="text-[#001A5B] font-semibold">
                             + Add New Department
                           </SelectItem>
                         </SelectContent>
@@ -510,8 +524,11 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
           </div>
 
           {/* Contact Info Section */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900">Contact Info</h3>
+          <div className="space-y-4 p-5 bg-gray-50/50 rounded-lg border border-[#E2E7F0]">
+            <h3 className="font-semibold text-[#001A5B] flex items-center">
+              <span className="w-1 h-5 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+              Contact Info
+            </h3>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -591,11 +608,11 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
 
             {/* SIP Address Section */}
             {showSipAddress ? (
-              <div className="space-y-3 p-4 bg-gray-50 rounded-md">
+              <div className="space-y-3 p-4 bg-white rounded-lg border border-[#E2E7F0] shadow-sm">
                 <button
                   type="button"
                   onClick={() => setShowSipAddress(false)}
-                  className="text-blue-600 text-sm flex items-center gap-1 hover:text-blue-700"
+                  className="text-red-600 text-sm flex items-center gap-1 hover:text-red-700 font-medium transition-colors"
                 >
                   - Remove SIP Address
                 </button>
@@ -621,7 +638,7 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
               <button
                 type="button"
                 onClick={() => setShowSipAddress(true)}
-                className="text-blue-600 text-sm flex items-center gap-1 hover:text-blue-700"
+                className="text-[#001A5B] text-sm flex items-center gap-1 hover:text-[#000d2e] font-medium transition-colors"
               >
                 + Add SIP Address
               </button>
@@ -629,16 +646,20 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
+          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
+              className="border-2 border-[#E2E7F0] hover:border-gray-300 hover:bg-gray-50 transition-all"
             >
               Cancel
             </Button>
-            <Button type="submit">
-              Add
+            <Button 
+              type="submit"
+              className="bg-gradient-to-br from-[#001A5B] to-[#000d2e] text-white hover:shadow-lg transition-all"
+            >
+              Add Contact
             </Button>
           </div>
         </form>

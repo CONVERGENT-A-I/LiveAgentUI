@@ -9,12 +9,12 @@ interface TaskTabsProps {
 
 export function TaskTabs({ activeTab, onTabChange, providersCount, documentsCount }: TaskTabsProps) {
   return (
-    <div className="border-b border-gray-200 mb-6">
+    <div className="border-b border-[#E2E7F0] mb-6">
       <div className="flex space-x-8">
         <button 
-          className={`pb-4 ${
+          className={`pb-4 transition-colors ${
             activeTab === 'activity' 
-              ? 'text-blue-600 border-b-2 border-blue-600 font-medium' 
+              ? 'text-[#001A5B] border-b-2 border-[#001A5B] font-medium' 
               : 'text-gray-500 hover:text-gray-700'
           }`}
           onClick={() => onTabChange('activity')}
@@ -22,9 +22,9 @@ export function TaskTabs({ activeTab, onTabChange, providersCount, documentsCoun
           Activity
         </button>
         <button 
-          className={`pb-4 ${
+          className={`pb-4 transition-colors ${
             activeTab === 'providers' 
-              ? 'text-blue-600 border-b-2 border-blue-600 font-medium' 
+              ? 'text-[#001A5B] border-b-2 border-[#001A5B] font-medium' 
               : 'text-gray-500 hover:text-gray-700'
           }`}
           onClick={() => onTabChange('providers')}
@@ -32,9 +32,9 @@ export function TaskTabs({ activeTab, onTabChange, providersCount, documentsCoun
           Providers ({providersCount})
         </button>
         <button 
-          className={`pb-4 ${
+          className={`pb-4 transition-colors ${
             activeTab === 'documents' 
-              ? 'text-blue-600 border-b-2 border-blue-600 font-medium' 
+              ? 'text-[#001A5B] border-b-2 border-[#001A5B] font-medium' 
               : 'text-gray-500 hover:text-gray-700'
           }`}
           onClick={() => onTabChange('documents')}

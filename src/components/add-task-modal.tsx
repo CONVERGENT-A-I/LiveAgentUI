@@ -133,24 +133,27 @@ export function AddTaskModal({ open, onOpenChange, onSave }: AddTaskModalProps) 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Add New Task</DialogTitle>
+        <DialogHeader className="relative pb-4 border-b border-[#E2E7F0]">
+          <div className="flex items-center space-x-2">
+            <div className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full"></div>
+            <DialogTitle className="text-gray-900">Add New Task</DialogTitle>
+          </div>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           {/* Basic Information */}
           <div className="space-y-4">
-            <h3 className="text-sm font-medium text-gray-700">Basic Information</h3>
+            <h3 className="text-sm font-medium text-gray-900">Basic Information</h3>
             
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="title">Title *</Label>
+                <Label htmlFor="title" className="text-gray-700">Title *</Label>
                 <Input
                   id="title"
                   value={formData.title}
                   onChange={(e) => handleChange('title', e.target.value)}
                   placeholder="Enter borrower name or task title"
-                  className={errors.title ? 'border-red-500' : ''}
+                  className={`border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent ${errors.title ? 'border-red-500' : ''}`}
                 />
                 {errors.title && (
                   <p className="text-xs text-red-500 mt-1">{errors.title}</p>
@@ -158,25 +161,26 @@ export function AddTaskModal({ open, onOpenChange, onSave }: AddTaskModalProps) 
               </div>
 
               <div>
-                <Label htmlFor="address">Address</Label>
+                <Label htmlFor="address" className="text-gray-700">Address</Label>
                 <Input
                   id="address"
                   value={formData.address}
                   onChange={(e) => handleChange('address', e.target.value)}
                   placeholder="Property address"
+                  className="border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="loanNumber">Loan Number *</Label>
+                <Label htmlFor="loanNumber" className="text-gray-700">Loan Number *</Label>
                 <Input
                   id="loanNumber"
                   value={formData.loanNumber}
                   onChange={(e) => handleChange('loanNumber', e.target.value)}
                   placeholder="Enter loan number"
-                  className={errors.loanNumber ? 'border-red-500' : ''}
+                  className={`border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent ${errors.loanNumber ? 'border-red-500' : ''}`}
                 />
                 {errors.loanNumber && (
                   <p className="text-xs text-red-500 mt-1">{errors.loanNumber}</p>
@@ -184,12 +188,13 @@ export function AddTaskModal({ open, onOpenChange, onSave }: AddTaskModalProps) 
               </div>
 
               <div>
-                <Label htmlFor="ulad">ULAD</Label>
+                <Label htmlFor="ulad" className="text-gray-700">ULAD</Label>
                 <Input
                   id="ulad"
                   value={formData.ulad}
                   onChange={(e) => handleChange('ulad', e.target.value)}
                   placeholder="Enter ULAD"
+                  className="border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
                 />
               </div>
             </div>
@@ -197,16 +202,16 @@ export function AddTaskModal({ open, onOpenChange, onSave }: AddTaskModalProps) 
 
           {/* Assignment & Status */}
           <div className="space-y-4">
-            <h3 className="text-sm font-medium text-gray-700">Assignment & Status</h3>
+            <h3 className="text-sm font-medium text-gray-900">Assignment & Status</h3>
             
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="assignee">Assignee *</Label>
+                <Label htmlFor="assignee" className="text-gray-700">Assignee *</Label>
                 <Select
                   value={formData.assignee}
                   onValueChange={(value) => handleChange('assignee', value)}
                 >
-                  <SelectTrigger className={errors.assignee ? 'border-red-500' : ''}>
+                  <SelectTrigger className={`border-[#E2E7F0] focus:ring-[#001A5B]/30 ${errors.assignee ? 'border-red-500' : ''}`}>
                     <SelectValue placeholder="Select assignee" />
                   </SelectTrigger>
                   <SelectContent>
@@ -223,12 +228,12 @@ export function AddTaskModal({ open, onOpenChange, onSave }: AddTaskModalProps) 
               </div>
 
               <div>
-                <Label htmlFor="status">Status</Label>
+                <Label htmlFor="status" className="text-gray-700">Status</Label>
                 <Select
                   value={formData.status}
                   onValueChange={(value) => handleChange('status', value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="border-[#E2E7F0] focus:ring-[#001A5B]/30">
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -245,17 +250,17 @@ export function AddTaskModal({ open, onOpenChange, onSave }: AddTaskModalProps) 
 
           {/* Dates */}
           <div className="space-y-4">
-            <h3 className="text-sm font-medium text-gray-700">Important Dates</h3>
+            <h3 className="text-sm font-medium text-gray-900">Important Dates</h3>
             
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="applicationDate">Application Initiated Date *</Label>
+                <Label htmlFor="applicationDate" className="text-gray-700">Application Initiated Date *</Label>
                 <Input
                   id="applicationDate"
                   type="date"
                   value={formData.applicationInitiatedDate}
                   onChange={(e) => handleChange('applicationInitiatedDate', e.target.value)}
-                  className={errors.applicationInitiatedDate ? 'border-red-500' : ''}
+                  className={`border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent ${errors.applicationInitiatedDate ? 'border-red-500' : ''}`}
                 />
                 {errors.applicationInitiatedDate && (
                   <p className="text-xs text-red-500 mt-1">{errors.applicationInitiatedDate}</p>
@@ -263,13 +268,13 @@ export function AddTaskModal({ open, onOpenChange, onSave }: AddTaskModalProps) 
               </div>
 
               <div>
-                <Label htmlFor="closingDate">Forecasting Closing Date *</Label>
+                <Label htmlFor="closingDate" className="text-gray-700">Forecasting Closing Date *</Label>
                 <Input
                   id="closingDate"
                   type="date"
                   value={formData.forecastingClosingDate}
                   onChange={(e) => handleChange('forecastingClosingDate', e.target.value)}
-                  className={errors.forecastingClosingDate ? 'border-red-500' : ''}
+                  className={`border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent ${errors.forecastingClosingDate ? 'border-red-500' : ''}`}
                 />
                 {errors.forecastingClosingDate && (
                   <p className="text-xs text-red-500 mt-1">{errors.forecastingClosingDate}</p>
@@ -280,26 +285,31 @@ export function AddTaskModal({ open, onOpenChange, onSave }: AddTaskModalProps) 
 
           {/* Notes */}
           <div className="space-y-2">
-            <Label htmlFor="notes">Notes</Label>
+            <Label htmlFor="notes" className="text-gray-700">Notes</Label>
             <Textarea
               id="notes"
               value={formData.notes}
               onChange={(e) => handleChange('notes', e.target.value)}
               placeholder="Add any additional notes about this task..."
               rows={4}
+              className="border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
             />
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end space-x-2 pt-4 border-t">
+          <div className="flex justify-end space-x-2 pt-4 border-t border-[#E2E7F0]">
             <Button
               type="button"
               variant="outline"
               onClick={handleClose}
+              className="border-[#E2E7F0] hover:border-gray-300 hover:shadow-sm transition-all"
             >
               Cancel
             </Button>
-            <Button type="submit">
+            <Button 
+              type="submit"
+              className="bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-md transition-shadow"
+            >
               Add Task
             </Button>
           </div>

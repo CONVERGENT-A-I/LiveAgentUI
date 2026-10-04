@@ -34,9 +34,9 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_10px_35px_-5px_rgba(0,0,0,0.06)] p-8 sm:p-10 transition-all">
+    <div className="bg-white rounded-2xl border border-[#E2E7F0] shadow-xl p-8 sm:p-10 transition-all">
       <div className="text-center mb-7">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#001A5B]">
           Create an account
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-2">
@@ -47,7 +47,7 @@ export default function SignupPage() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Full Name */}
         <div className="space-y-1.5">
-          <Label htmlFor="fullname" className="text-sm font-medium text-slate-700">
+          <Label htmlFor="fullname" className="text-sm font-medium text-gray-700">
             Full Name
           </Label>
           <Input
@@ -57,13 +57,13 @@ export default function SignupPage() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
-            className="h-10 px-3.5 bg-slate-50/50 border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465] transition-all"
+            className="h-10 px-3.5 bg-slate-50/50 border-[#E2E7F0] rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B] transition-all"
           />
         </div>
 
         {/* Email */}
         <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-sm font-medium text-slate-700">
+          <Label htmlFor="email" className="text-sm font-medium text-gray-700">
             Email
           </Label>
           <Input
@@ -73,13 +73,13 @@ export default function SignupPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="h-10 px-3.5 bg-slate-50/50 border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465] transition-all"
+            className="h-10 px-3.5 bg-slate-50/50 border-[#E2E7F0] rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B] transition-all"
           />
         </div>
 
         {/* Password */}
         <div className="space-y-1.5">
-          <Label htmlFor="password" className="text-sm font-medium text-slate-700">
+          <Label htmlFor="password" className="text-sm font-medium text-gray-700">
             Password
           </Label>
           <div className="relative">
@@ -91,7 +91,7 @@ export default function SignupPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={8}
-              className="h-10 px-3.5 pr-11 bg-slate-50/50 border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465] transition-all"
+              className="h-10 px-3.5 pr-11 bg-slate-50/50 border-[#E2E7F0] rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B] transition-all"
             />
             <button
               type="button"
@@ -110,7 +110,7 @@ export default function SignupPage() {
 
         {/* Re-enter Password */}
         <div className="space-y-1.5">
-          <Label htmlFor="confirm-password" className="text-sm font-medium text-slate-700">
+          <Label htmlFor="confirm-password" className="text-sm font-medium text-gray-700">
             Re-enter Password
           </Label>
           <div className="relative">
@@ -125,7 +125,7 @@ export default function SignupPage() {
               className={`h-10 px-3.5 pr-11 bg-slate-50/50 border rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 transition-all ${
                 !passwordsMatch
                   ? 'border-rose-400 focus-visible:ring-rose-400 focus-visible:border-rose-400'
-                  : 'border-slate-200 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465]'
+                  : 'border-[#E2E7F0] focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B]'
               }`}
             />
             <button
@@ -161,9 +161,9 @@ export default function SignupPage() {
             className="text-xs text-slate-600 cursor-pointer select-none leading-relaxed"
           >
             I agree to the{' '}
-            <span className="text-[#2B4465] font-medium hover:underline">Terms of Service</span>{' '}
+            <span className="text-[#001A5B] font-medium hover:underline">Terms of Service</span>{' '}
             and{' '}
-            <span className="text-[#2B4465] font-medium hover:underline">Privacy Policy</span>.
+            <span className="text-[#001A5B] font-medium hover:underline">Privacy Policy</span>.
           </Label>
         </div>
 
@@ -171,7 +171,7 @@ export default function SignupPage() {
         <Button
           type="submit"
           disabled={!agreeTerms || password !== confirmPassword || isLoading}
-          className="w-full h-11 bg-[#2B4465] hover:bg-[#1a2a3f] text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] mt-2 disabled:opacity-50"
+          className="w-full h-11 bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] mt-2 disabled:opacity-50"
         >
           {isLoading ? (
             <>

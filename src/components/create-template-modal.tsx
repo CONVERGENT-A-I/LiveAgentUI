@@ -99,29 +99,32 @@ export function CreateTemplateModal({ open, onOpenChange }: CreateTemplateModalP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Add New Template</DialogTitle>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto border border-[#E2E7F0] shadow-lg">
+        <DialogHeader className="border-b border-gray-100 pb-4">
+          <DialogTitle className="text-xl font-semibold text-[#001A5B] flex items-center">
+            <span className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+            Add New Template
+          </DialogTitle>
         </DialogHeader>
 
         {/* Tabs */}
-        <div className="flex border-b">
+        <div className="flex border-b border-gray-200">
           <button
             onClick={() => setActiveTab('details')}
-            className={`px-4 py-2 text-sm font-medium ${
+            className={`px-4 py-3 text-sm font-semibold transition-all ${
               activeTab === 'details'
-                ? 'text-blue-600 border-b-2 border-blue-600'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'text-[#001A5B] border-b-2 border-[#001A5B]'
+                : 'text-gray-500 hover:text-[#001A5B]'
             }`}
           >
             Template Details
           </button>
           <button
             onClick={() => setActiveTab('sharing')}
-            className={`px-4 py-2 text-sm font-medium ${
+            className={`px-4 py-3 text-sm font-semibold transition-all ${
               activeTab === 'sharing'
-                ? 'text-blue-600 border-b-2 border-blue-600'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'text-[#001A5B] border-b-2 border-[#001A5B]'
+                : 'text-gray-500 hover:text-[#001A5B]'
             }`}
           >
             Sharing
@@ -133,7 +136,7 @@ export function CreateTemplateModal({ open, onOpenChange }: CreateTemplateModalP
             <>
               {/* Template Name */}
               <div>
-                <Label htmlFor="templateName" className="text-sm text-gray-600">
+                <Label htmlFor="templateName" className="text-sm font-medium text-gray-700">
                   Template Name
                 </Label>
                 <Input
@@ -141,14 +144,14 @@ export function CreateTemplateModal({ open, onOpenChange }: CreateTemplateModalP
                   placeholder="Enter template name"
                   value={templateName}
                   onChange={(e) => setTemplateName(e.target.value)}
-                  className="mt-1"
+                  className="mt-2 border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
                   required
                 />
               </div>
 
               {/* Required Signers */}
               <div>
-                <Label className="text-sm text-gray-600 mb-3 block">
+                <Label className="text-sm font-medium text-gray-700 mb-3 block">
                   Required Signers
                 </Label>
                 <div className="grid grid-cols-4 gap-4">
@@ -228,24 +231,24 @@ export function CreateTemplateModal({ open, onOpenChange }: CreateTemplateModalP
 
               {/* Add Documents */}
               <div>
-                <Label className="text-sm text-gray-600 mb-2 block">
+                <Label className="text-sm font-medium text-gray-700 mb-3 block">
                   Add Documents
                 </Label>
                 
                 {/* Upload Area */}
                 <div
-                  className={`border-2 border-dashed rounded-lg p-8 text-center ${
-                    isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
+                  className={`border-2 border-dashed rounded-lg p-8 text-center transition-all ${
+                    isDragging ? 'border-[#001A5B] bg-[#001A5B]/5' : 'border-gray-300 hover:border-[#001A5B]/50'
                   }`}
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                 >
-                  <Upload className="h-10 w-10 text-gray-400 mx-auto mb-3" />
-                  <p className="text-sm text-gray-600 mb-1">
+                  <Upload className="h-10 w-10 text-[#001A5B]/60 mx-auto mb-3" />
+                  <p className="text-sm text-gray-700 font-medium mb-1">
                     Click to upload file or drag and drop
                   </p>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-gray-500">
                     Formats accepted: .pdf, .doc, .docx
                   </p>
                   
@@ -261,7 +264,7 @@ export function CreateTemplateModal({ open, onOpenChange }: CreateTemplateModalP
                     <Button
                       type="button"
                       variant="link"
-                      className="mt-2"
+                      className="mt-3 text-[#001A5B] font-semibold"
                       onClick={() => document.getElementById('file-upload')?.click()}
                     >
                       Browse files
@@ -270,17 +273,17 @@ export function CreateTemplateModal({ open, onOpenChange }: CreateTemplateModalP
 
                   {/* Cloud Upload Options */}
                   <div className="flex items-center justify-center gap-3 mt-4">
-                    <span className="text-xs text-gray-500">Or upload from:</span>
-                    <button type="button" className="p-1 hover:bg-gray-100 rounded">
+                    <span className="text-xs text-gray-500 font-medium">Or upload from:</span>
+                    <button type="button" className="p-2 hover:bg-[#001A5B]/5 rounded-lg transition-colors">
                       <FaGoogleDrive className="h-5 w-5 text-[#4285F4]" />
                     </button>
-                    <button type="button" className="p-1 hover:bg-gray-100 rounded">
+                    <button type="button" className="p-2 hover:bg-[#001A5B]/5 rounded-lg transition-colors">
                       <FaDropbox className="h-5 w-5 text-[#0061FF]" />
                     </button>
-                    <button type="button" className="p-1 hover:bg-gray-100 rounded">
+                    <button type="button" className="p-2 hover:bg-[#001A5B]/5 rounded-lg transition-colors">
                       <FaMicrosoft className="h-5 w-5 text-[#00A4EF]" />
                     </button>
-                    <button type="button" className="p-1 hover:bg-gray-100 rounded">
+                    <button type="button" className="p-2 hover:bg-[#001A5B]/5 rounded-lg transition-colors">
                       <SiEvernote className="h-5 w-5 text-[#00A82D]" />
                     </button>
                   </div>
@@ -292,23 +295,23 @@ export function CreateTemplateModal({ open, onOpenChange }: CreateTemplateModalP
                     {uploadedFiles.map((file) => (
                       <div
                         key={file.id}
-                        className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg"
+                        className="flex items-center gap-3 p-3 bg-[#001A5B]/5 border border-[#E2E7F0] rounded-lg hover:border-gray-300 transition-all"
                       >
                         <GripVertical className="h-4 w-4 text-gray-400 cursor-move" />
-                        <FileText className="h-5 w-5 text-gray-500" />
+                        <FileText className="h-5 w-5 text-[#001A5B]" />
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 truncate">
+                          <p className="text-sm font-semibold text-[#001A5B] truncate">
                             {file.name}
                           </p>
                           {file.progress !== undefined && file.progress < 100 && (
                             <div className="mt-1">
                               <div className="w-full bg-gray-200 rounded-full h-1.5">
                                 <div
-                                  className="bg-blue-600 h-1.5 rounded-full"
+                                  className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] h-1.5 rounded-full transition-all"
                                   style={{ width: `${file.progress}%` }}
                                 />
                               </div>
-                              <p className="text-xs text-gray-500 mt-1">
+                              <p className="text-xs text-gray-500 mt-1 font-medium">
                                 Uploading... {file.progress}%
                               </p>
                             </div>
@@ -317,9 +320,9 @@ export function CreateTemplateModal({ open, onOpenChange }: CreateTemplateModalP
                         <button
                           type="button"
                           onClick={() => removeFile(file.id)}
-                          className="p-1 hover:bg-gray-200 rounded"
+                          className="p-1.5 hover:bg-red-50 rounded-lg transition-colors"
                         >
-                          <X className="h-4 w-4 text-gray-500" />
+                          <X className="h-4 w-4 text-red-500" />
                         </button>
                       </div>
                     ))}
@@ -334,28 +337,40 @@ export function CreateTemplateModal({ open, onOpenChange }: CreateTemplateModalP
               <div className="mb-4">
                 <Input
                   placeholder="Search name, department, branch"
-                  className="w-full"
+                  className="w-full border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
                 />
               </div>
               
-              <div className="text-center py-8 text-gray-500">
-                <p className="text-sm">Share this template with team members</p>
-                <p className="text-xs mt-1">Search and add people to share access</p>
+              <div className="text-center py-12 text-gray-500 bg-gray-50/50 rounded-lg border border-[#E2E7F0]">
+                <p className="text-sm font-medium">Share this template with team members</p>
+                <p className="text-xs mt-2">Search and add people to share access</p>
               </div>
             </div>
           )}
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => onOpenChange(false)}
+              className="border-[#E2E7F0] hover:border-gray-300"
+            >
               Cancel
             </Button>
             {activeTab === 'details' ? (
-              <Button type="button" onClick={() => setActiveTab('sharing')}>
+              <Button 
+                type="button" 
+                onClick={() => setActiveTab('sharing')}
+                className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] text-white hover:shadow-lg transition-all"
+              >
                 Next
               </Button>
             ) : (
-              <Button type="submit">
+              <Button 
+                type="submit"
+                className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] text-white hover:shadow-lg transition-all"
+              >
                 Create Template
               </Button>
             )}

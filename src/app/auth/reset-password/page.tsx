@@ -35,9 +35,9 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_10px_35px_-5px_rgba(0,0,0,0.06)] p-8 sm:p-10 transition-all">
+    <div className="bg-white rounded-2xl border border-[#E2E7F0] shadow-xl p-8 sm:p-10 transition-all">
       <div className="text-center mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#001A5B]">
           Create new password
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-sm mx-auto leading-relaxed">
@@ -50,14 +50,14 @@ export default function ResetPasswordPage() {
           <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-7 h-7" />
           </div>
-          <h2 className="text-lg font-semibold text-slate-900">Password Reset Successfully!</h2>
+          <h2 className="text-lg font-semibold text-[#001A5B]">Password Reset Successfully!</h2>
           <p className="text-xs text-slate-500">Redirecting to login page...</p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* New Password */}
           <div className="space-y-2">
-            <Label htmlFor="new-password" className="text-sm font-medium text-slate-700">
+            <Label htmlFor="new-password" className="text-sm font-medium text-gray-700">
               Enter new password
             </Label>
             <div className="relative">
@@ -68,7 +68,7 @@ export default function ResetPasswordPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
-                className="h-11 px-3.5 pr-11 bg-slate-50/50 border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465] transition-all"
+                className="h-11 px-3.5 pr-11 bg-slate-50/50 border-[#E2E7F0] rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B] transition-all"
               />
               <button
                 type="button"
@@ -87,7 +87,7 @@ export default function ResetPasswordPage() {
 
           {/* Confirm New Password */}
           <div className="space-y-2">
-            <Label htmlFor="confirm-password" className="text-sm font-medium text-slate-700">
+            <Label htmlFor="confirm-password" className="text-sm font-medium text-gray-700">
               Re-enter new password
             </Label>
             <div className="relative">
@@ -98,7 +98,7 @@ export default function ResetPasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                className="h-11 px-3.5 pr-11 bg-slate-50/50 border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465] transition-all"
+                className="h-11 px-3.5 pr-11 bg-slate-50/50 border-[#E2E7F0] rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B] transition-all"
               />
               <button
                 type="button"
@@ -116,7 +116,7 @@ export default function ResetPasswordPage() {
           </div>
 
           {/* Validation Feedback Indicators */}
-          <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-xs space-y-1.5">
+          <div className="p-3 bg-slate-50 rounded-lg border border-[#E2E7F0] text-xs space-y-1.5">
             <div className="flex items-center gap-2">
               <span className={`w-1.5 h-1.5 rounded-full ${hasMinLength ? 'bg-emerald-500' : 'bg-slate-300'}`} />
               <span className={hasMinLength ? 'text-emerald-700 font-medium' : 'text-slate-500'}>
@@ -135,7 +135,7 @@ export default function ResetPasswordPage() {
           <Button
             type="submit"
             disabled={!passwordsMatch || !hasMinLength || isLoading}
-            className="w-full h-11 bg-[#2B4465] hover:bg-[#1a2a3f] text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] mt-2 disabled:opacity-50"
+            className="w-full h-11 bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] mt-2 disabled:opacity-50"
           >
             {isLoading ? (
               <>
@@ -151,7 +151,7 @@ export default function ResetPasswordPage() {
           <div className="text-center pt-2">
             <Link
               href="/auth/login"
-              className="inline-flex items-center text-xs sm:text-sm font-medium text-slate-600 hover:text-[#2B4465] transition-colors"
+              className="inline-flex items-center text-xs sm:text-sm font-medium text-slate-600 hover:text-[#001A5B] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
               Return to login

@@ -181,14 +181,14 @@ function LoginContent() {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_10px_35px_-5px_rgba(0,0,0,0.06)] p-8 sm:p-10 transition-all duration-300">
+    <div className="bg-white rounded-2xl border border-[#E2E7F0] shadow-xl p-8 sm:p-10 transition-all duration-300">
         {/* ============================================================ */}
         {/* 1. LOGIN VIEW                                                */}
         {/* ============================================================ */}
         {currentStep === 'login' && (
           <div>
             <div className="text-center mb-8">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#001A5B]">
                 Login
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-2">
@@ -199,7 +199,7 @@ function LoginContent() {
             <form onSubmit={handleLoginSubmit} className="space-y-5">
               {/* Email Field */}
               <div className="space-y-2">
-                <Label htmlFor="login-email" className="text-sm font-medium text-slate-700">
+                <Label htmlFor="login-email" className="text-sm font-medium text-gray-700">
                   Email
                 </Label>
                 <Input
@@ -209,13 +209,13 @@ function LoginContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="h-11 px-3.5 bg-slate-50/50 border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465] transition-all"
+                  className="h-11 px-3.5 bg-slate-50/50 border-[#E2E7F0] rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B] transition-all"
                 />
               </div>
 
               {/* Password Field */}
               <div className="space-y-2">
-                <Label htmlFor="login-password" className="text-sm font-medium text-slate-700">
+                <Label htmlFor="login-password" className="text-sm font-medium text-gray-700">
                   Password
                 </Label>
                 <div className="relative">
@@ -226,7 +226,7 @@ function LoginContent() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="h-11 px-3.5 pr-11 bg-slate-50/50 border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465] transition-all"
+                    className="h-11 px-3.5 pr-11 bg-slate-50/50 border-[#E2E7F0] rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B] transition-all"
                   />
                   <button
                     type="button"
@@ -259,7 +259,7 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => setCurrentStep('forgot-password')}
-                  className="text-xs sm:text-sm font-semibold text-[#2B4465] hover:text-[#1a2a3f] hover:underline underline-offset-4 transition-colors"
+                  className="text-xs sm:text-sm font-semibold text-[#001A5B] hover:text-[#000d2e] hover:underline underline-offset-4 transition-colors"
                 >
                   Forgot my password
                 </button>
@@ -269,7 +269,7 @@ function LoginContent() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-11 bg-[#2B4465] hover:bg-[#1a2a3f] text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] mt-2"
+                className="w-full h-11 bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] mt-2"
               >
                 {isLoading ? (
                   <>
@@ -290,7 +290,7 @@ function LoginContent() {
         {currentStep === 'verify' && (
           <div className="animate-fade-in">
             <div className="text-center mb-8">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#001A5B]">
                 Verify Security Code
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-sm mx-auto leading-relaxed">
@@ -317,7 +317,7 @@ function LoginContent() {
                     onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                     onPaste={handleOtpPaste}
                     autoFocus={idx === 0}
-                    className="w-11 sm:w-13 h-12 sm:h-14 text-center text-lg sm:text-xl font-semibold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2B4465]/30 focus:border-[#2B4465] transition-all"
+                    className="w-11 sm:w-13 h-12 sm:h-14 text-center text-lg sm:text-xl font-semibold bg-slate-50 border border-[#E2E7F0] rounded-lg text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#001A5B]/30 focus:border-[#001A5B] transition-all"
                   />
                 ))}
               </div>
@@ -341,7 +341,7 @@ function LoginContent() {
               <Button
                 type="submit"
                 disabled={digits.some((d) => d === '') || isLoading || isOtpSuccess}
-                className="w-full h-11 bg-[#2B4465] hover:bg-[#1a2a3f] text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] disabled:opacity-50"
+                className="w-full h-11 bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
@@ -369,7 +369,7 @@ function LoginContent() {
                     className={`font-semibold transition-colors underline-offset-4 ${
                       timeLeft > 0
                         ? 'text-slate-400 cursor-not-allowed'
-                        : 'text-[#2B4465] hover:text-[#1a2a3f] hover:underline'
+                        : 'text-[#001A5B] hover:text-[#000d2e] hover:underline'
                     }`}
                   >
                     Resend
@@ -382,7 +382,7 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => setCurrentStep('login')}
-                  className="inline-flex items-center text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors"
+                  className="inline-flex items-center text-xs font-medium text-slate-500 hover:text-[#001A5B] transition-colors"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 mr-1" />
                   Back to login credentials
@@ -405,7 +405,7 @@ function LoginContent() {
             </div>
 
             <div className="text-center mb-8">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#001A5B]">
                 Forgot your password?
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-sm mx-auto leading-relaxed">
@@ -415,7 +415,7 @@ function LoginContent() {
 
             <form onSubmit={handleForgotSubmit} className="space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="forgot-email" className="text-sm font-medium text-slate-700">
+                <Label htmlFor="forgot-email" className="text-sm font-medium text-gray-700">
                   Email
                 </Label>
                 <Input
@@ -425,14 +425,14 @@ function LoginContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="h-11 px-3.5 bg-slate-50/50 border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465] transition-all"
+                  className="h-11 px-3.5 bg-slate-50/50 border-[#E2E7F0] rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B] transition-all"
                 />
               </div>
 
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-11 bg-[#2B4465] hover:bg-[#1a2a3f] text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] mt-2"
+                className="w-full h-11 bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] mt-2"
               >
                 {isLoading ? (
                   <>
@@ -448,7 +448,7 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => setCurrentStep('login')}
-                  className="inline-flex items-center text-xs sm:text-sm font-medium text-slate-600 hover:text-[#2B4465] transition-colors"
+                  className="inline-flex items-center text-xs sm:text-sm font-medium text-slate-600 hover:text-[#001A5B] transition-colors"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
                   Return to login
@@ -470,7 +470,7 @@ function LoginContent() {
             </div>
 
             <div className="mb-8">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#001A5B]">
                 Instructions sent to your email!
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-sm mx-auto leading-relaxed">
@@ -483,7 +483,7 @@ function LoginContent() {
               {/* Direct interactive transition to Create New Password */}
               <Button
                 onClick={() => setCurrentStep('reset-password')}
-                className="w-full h-11 bg-[#2B4465] hover:bg-[#1a2a3f] text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+                className="w-full h-11 bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2"
               >
                 <span>Continue to Create New Password</span>
                 <ArrowRight className="h-4 w-4" />
@@ -494,7 +494,7 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => setCurrentStep('forgot-password')}
-                  className="font-medium text-[#2B4465] hover:underline"
+                  className="font-medium text-[#001A5B] hover:underline"
                 >
                   Try a different email
                 </button>
@@ -504,7 +504,7 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => setCurrentStep('login')}
-                  className="inline-flex items-center text-xs sm:text-sm font-medium text-slate-600 hover:text-[#2B4465] transition-colors"
+                  className="inline-flex items-center text-xs sm:text-sm font-medium text-slate-600 hover:text-[#001A5B] transition-colors"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
                   Return to login
@@ -520,7 +520,7 @@ function LoginContent() {
         {currentStep === 'reset-password' && (
           <div className="animate-fade-in">
             <div className="text-center mb-8">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#001A5B]">
                 Create new password
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-sm mx-auto leading-relaxed">
@@ -533,14 +533,14 @@ function LoginContent() {
                 <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-7 h-7" />
                 </div>
-                <h2 className="text-lg font-semibold text-slate-900">Password Reset Successfully!</h2>
+                <h2 className="text-lg font-semibold text-[#001A5B]">Password Reset Successfully!</h2>
                 <p className="text-xs text-slate-500">Returning you to the login screen...</p>
               </div>
             ) : (
               <form onSubmit={handleResetSubmit} className="space-y-5">
                 {/* New Password */}
                 <div className="space-y-2">
-                  <Label htmlFor="step-new-pass" className="text-sm font-medium text-slate-700">
+                  <Label htmlFor="step-new-pass" className="text-sm font-medium text-gray-700">
                     Enter new password
                   </Label>
                   <div className="relative">
@@ -551,7 +551,7 @@ function LoginContent() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       required
-                      className="h-11 px-3.5 pr-11 bg-slate-50/50 border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465] transition-all"
+                      className="h-11 px-3.5 pr-11 bg-slate-50/50 border-[#E2E7F0] rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B] transition-all"
                     />
                     <button
                       type="button"
@@ -565,7 +565,7 @@ function LoginContent() {
 
                 {/* Confirm Password */}
                 <div className="space-y-2">
-                  <Label htmlFor="step-confirm-pass" className="text-sm font-medium text-slate-700">
+                  <Label htmlFor="step-confirm-pass" className="text-sm font-medium text-gray-700">
                     Re-enter new password
                   </Label>
                   <div className="relative">
@@ -576,7 +576,7 @@ function LoginContent() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
-                      className="h-11 px-3.5 pr-11 bg-slate-50/50 border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2B4465] focus-visible:border-[#2B4465] transition-all"
+                      className="h-11 px-3.5 pr-11 bg-slate-50/50 border-[#E2E7F0] rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#001A5B]/30 focus-visible:border-[#001A5B] transition-all"
                     />
                     <button
                       type="button"
@@ -589,7 +589,7 @@ function LoginContent() {
                 </div>
 
                 {/* Validation Badges */}
-                <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-xs space-y-1.5">
+                <div className="p-3 bg-slate-50 rounded-lg border border-[#E2E7F0] text-xs space-y-1.5">
                   <div className="flex items-center gap-2">
                     <span className={`w-1.5 h-1.5 rounded-full ${hasMinLength ? 'bg-emerald-500' : 'bg-slate-300'}`} />
                     <span className={hasMinLength ? 'text-emerald-700 font-medium' : 'text-slate-500'}>
@@ -607,7 +607,7 @@ function LoginContent() {
                 <Button
                   type="submit"
                   disabled={!passwordsMatch || !hasMinLength || isLoading}
-                  className="w-full h-11 bg-[#2B4465] hover:bg-[#1a2a3f] text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] mt-2 disabled:opacity-50"
+                  className="w-full h-11 bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-lg text-white font-medium rounded-lg shadow-sm transition-all active:scale-[0.99] mt-2 disabled:opacity-50"
                 >
                   {isLoading ? (
                     <>
@@ -623,7 +623,7 @@ function LoginContent() {
                   <button
                     type="button"
                     onClick={() => setCurrentStep('login')}
-                    className="inline-flex items-center text-xs sm:text-sm font-medium text-slate-600 hover:text-[#2B4465] transition-colors"
+                    className="inline-flex items-center text-xs sm:text-sm font-medium text-slate-600 hover:text-[#001A5B] transition-colors"
                   >
                     <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
                     Return to login

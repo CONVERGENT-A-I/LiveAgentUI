@@ -89,28 +89,31 @@ export function TemplatePreviewModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-semibold">{template.name}</DialogTitle>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto border border-[#E2E7F0] shadow-lg">
+        <DialogHeader className="border-b border-gray-100 pb-4">
+          <DialogTitle className="text-xl font-semibold text-[#001A5B] flex items-center">
+            <span className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+            {template.name}
+          </DialogTitle>
         </DialogHeader>
 
         {/* Tabs */}
         <div className="flex border-b border-gray-200">
           <button
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-all ${
               activeTab === 'details'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                ? 'border-[#001A5B] text-[#001A5B]'
+                : 'border-transparent text-gray-500 hover:text-[#001A5B]'
             }`}
             onClick={() => setActiveTab('details')}
           >
             Template Details
           </button>
           <button
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-all ${
               activeTab === 'sharing'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                ? 'border-[#001A5B] text-[#001A5B]'
+                : 'border-transparent text-gray-500 hover:text-[#001A5B]'
             }`}
             onClick={() => setActiveTab('sharing')}
           >
@@ -124,35 +127,41 @@ export function TemplatePreviewModal({
             <div className="space-y-6">
               {/* Required Signers */}
               <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-3">Required Signers</h3>
+                <h3 className="text-sm font-semibold text-[#001A5B] mb-4 flex items-center">
+                  <span className="w-1 h-5 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+                  Required Signers
+                </h3>
                 <div className="grid grid-cols-4 gap-4">
-                  <div>
-                    <p className="text-xs text-gray-500">Moderator</p>
-                    <p className="text-lg font-semibold">{signerCounts.moderator}</p>
+                  <div className="bg-[#001A5B]/5 p-4 rounded-lg border border-[#E2E7F0]">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Moderator</p>
+                    <p className="text-2xl font-bold text-[#001A5B]">{signerCounts.moderator}</p>
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Signer(s)</p>
-                    <p className="text-lg font-semibold">{signerCounts.signers}</p>
+                  <div className="bg-[#001A5B]/5 p-4 rounded-lg border border-[#E2E7F0]">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Signer(s)</p>
+                    <p className="text-2xl font-bold text-[#001A5B]">{signerCounts.signers}</p>
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Borrower(s)</p>
-                    <p className="text-lg font-semibold">{signerCounts.borrowers}</p>
+                  <div className="bg-[#001A5B]/5 p-4 rounded-lg border border-[#E2E7F0]">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Borrower(s)</p>
+                    <p className="text-2xl font-bold text-[#001A5B]">{signerCounts.borrowers}</p>
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Notary</p>
-                    <p className="text-lg font-semibold">{signerCounts.notary}</p>
+                  <div className="bg-[#001A5B]/5 p-4 rounded-lg border border-[#E2E7F0]">
+                    <p className="text-xs text-gray-600 font-medium mb-1">Notary</p>
+                    <p className="text-2xl font-bold text-[#001A5B]">{signerCounts.notary}</p>
                   </div>
                 </div>
               </div>
 
               {/* Documents */}
               <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-3">Documents</h3>
+                <h3 className="text-sm font-semibold text-[#001A5B] mb-4 flex items-center">
+                  <span className="w-1 h-5 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+                  Documents
+                </h3>
                 <div className="space-y-2">
                   {documents.map((doc, index) => (
-                    <div key={index} className="flex items-center space-x-2 text-sm text-gray-600">
-                      <FileText className="h-4 w-4 text-gray-400" />
-                      <span>{doc}</span>
+                    <div key={index} className="flex items-center space-x-3 p-3 bg-[#001A5B]/5 rounded-lg border border-[#E2E7F0] hover:border-gray-300 transition-all">
+                      <FileText className="h-5 w-5 text-[#001A5B]" />
+                      <span className="text-sm font-medium text-gray-700">{doc}</span>
                     </div>
                   ))}
                 </div>
@@ -162,19 +171,22 @@ export function TemplatePreviewModal({
             <div className="space-y-6">
               {/* Creator */}
               <div>
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-medium text-gray-700">Creator</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-semibold text-[#001A5B] flex items-center">
+                    <span className="w-1 h-5 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+                    Creator
+                  </h3>
                 </div>
-                <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                <div className="flex items-center space-x-3 p-4 bg-[#001A5B]/5 rounded-lg border border-[#E2E7F0]">
                   <Image
                     src="https://picsum.photos/id/1005/40/40"
                     alt="Andrew Woods"
                     width={40}
                     height={40}
-                    className="rounded-full"
+                    className="rounded-full ring-2 ring-white"
                   />
                   <div>
-                    <p className="text-sm font-medium text-gray-900">Andrew Woods</p>
+                    <p className="text-sm font-semibold text-[#001A5B]">Andrew Woods</p>
                     <p className="text-xs text-gray-500">Title</p>
                   </div>
                 </div>
@@ -182,16 +194,19 @@ export function TemplatePreviewModal({
 
               {/* Departments */}
               <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-3">Department(s)</h3>
+                <h3 className="text-sm font-semibold text-[#001A5B] mb-4 flex items-center">
+                  <span className="w-1 h-5 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+                  Department(s)
+                </h3>
                 <div className="space-y-2">
                   {departments.map((dept, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div key={index} className="flex items-center justify-between p-4 bg-[#001A5B]/5 rounded-lg border border-[#E2E7F0] hover:border-gray-300 transition-all">
                       <div className="flex items-center space-x-3">
-                        <div className="p-2 bg-gray-200 rounded">
-                          <User className="h-4 w-4 text-gray-600" />
+                        <div className="p-2.5 bg-white rounded-lg border border-[#001A5B]/20">
+                          <User className="h-4 w-4 text-[#001A5B]" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-gray-900">{dept.name}</p>
+                          <p className="text-sm font-semibold text-[#001A5B]">{dept.name}</p>
                           <p className="text-xs text-gray-500">{dept.members} Members</p>
                         </div>
                       </div>
@@ -202,16 +217,19 @@ export function TemplatePreviewModal({
 
               {/* Branches */}
               <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-3">Branches</h3>
+                <h3 className="text-sm font-semibold text-[#001A5B] mb-4 flex items-center">
+                  <span className="w-1 h-5 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+                  Branches
+                </h3>
                 <div className="space-y-2">
                   {branches.map((branch, index) => (
-                    <div key={index} className="p-3 bg-gray-50 rounded-lg">
+                    <div key={index} className="p-4 bg-[#001A5B]/5 rounded-lg border border-[#E2E7F0] hover:border-gray-300 transition-all">
                       <div className="flex items-center space-x-3 mb-2">
-                        <div className="p-2 bg-gray-200 rounded">
-                          <User className="h-4 w-4 text-gray-600" />
+                        <div className="p-2.5 bg-white rounded-lg border border-[#001A5B]/20">
+                          <User className="h-4 w-4 text-[#001A5B]" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-gray-900">{branch.name}</p>
+                          <p className="text-sm font-semibold text-[#001A5B]">{branch.name}</p>
                           <p className="text-xs text-gray-500">{branch.members} Members</p>
                         </div>
                       </div>
@@ -223,25 +241,28 @@ export function TemplatePreviewModal({
 
               {/* Individuals */}
               <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-3">Individuals</h3>
+                <h3 className="text-sm font-semibold text-[#001A5B] mb-4 flex items-center">
+                  <span className="w-1 h-5 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+                  Individuals
+                </h3>
                 <div className="space-y-2">
                   {individuals.map((person, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div key={index} className="flex items-center justify-between p-4 bg-[#001A5B]/5 rounded-lg border border-[#E2E7F0] hover:border-gray-300 transition-all">
                       <div className="flex items-center space-x-3">
                         <Image
                           src={`https://picsum.photos/id/${1020 + index}/40/40`}
                           alt={person.name}
                           width={40}
                           height={40}
-                          className="rounded-full"
+                          className="rounded-full ring-2 ring-white"
                         />
                         <div>
-                          <p className="text-sm font-medium text-gray-900">{person.name}</p>
+                          <p className="text-sm font-semibold text-[#001A5B]">{person.name}</p>
                           <p className="text-xs text-gray-500">{person.title}</p>
                         </div>
                       </div>
                       {person.role && (
-                        <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded">
+                        <span className="text-xs px-2.5 py-1 bg-[#001A5B]/10 text-[#001A5B] rounded-full font-semibold">
                           {person.role}
                         </span>
                       )}
@@ -258,20 +279,21 @@ export function TemplatePreviewModal({
           <Button
             variant="ghost"
             onClick={onArchive}
-            className="text-gray-600 hover:text-gray-900"
+            className="text-gray-600 hover:text-[#001A5B] hover:bg-[#001A5B]/5"
           >
             Archive This Template
           </Button>
-          <div className="flex space-x-2">
+          <div className="flex space-x-3">
             <Button
               variant="outline"
               onClick={() => onOpenChange(false)}
+              className="border-[#E2E7F0] hover:border-gray-300"
             >
               Cancel
             </Button>
             <Button
               onClick={onEdit}
-              className="bg-blue-600 hover:bg-blue-700"
+              className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] text-white hover:shadow-lg transition-all"
             >
               Edit Template
             </Button>

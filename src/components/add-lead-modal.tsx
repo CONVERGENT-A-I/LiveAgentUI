@@ -106,86 +106,96 @@ export function AddLeadModal({ open, onOpenChange, onSave }: AddLeadModalProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Add New Lead</DialogTitle>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto border border-[#E2E7F0] shadow-lg">
+        <DialogHeader className="border-b border-gray-100 pb-4">
+          <DialogTitle className="text-xl font-semibold text-[#001A5B] flex items-center">
+            <span className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+            Add New Lead
+          </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+        <form onSubmit={handleSubmit} className="space-y-6 mt-4">
           {/* Personal Information */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium text-gray-700">Personal Information</h3>
+          <div className="space-y-4 p-5 bg-gray-50/50 rounded-lg border border-[#E2E7F0]">
+            <h3 className="text-sm font-semibold text-[#001A5B] flex items-center">
+              <span className="w-1 h-5 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+              Personal Information
+            </h3>
             
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="name">Full Name *</Label>
+                <Label htmlFor="name" className="text-sm font-medium text-gray-700">Full Name *</Label>
                 <Input
                   id="name"
                   value={formData.name}
                   onChange={(e) => handleChange('name', e.target.value)}
                   placeholder="John Smith"
-                  className={errors.name ? 'border-red-500' : ''}
+                  className={`mt-1.5 ${errors.name ? 'border-red-500' : 'border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent'}`}
                 />
                 {errors.name && (
-                  <p className="text-xs text-red-500 mt-1">{errors.name}</p>
+                  <p className="text-xs text-red-500 mt-1.5 font-medium">{errors.name}</p>
                 )}
               </div>
 
               <div>
-                <Label htmlFor="company">Company</Label>
+                <Label htmlFor="company" className="text-sm font-medium text-gray-700">Company</Label>
                 <Input
                   id="company"
                   value={formData.company}
                   onChange={(e) => handleChange('company', e.target.value)}
                   placeholder="Acme Corp"
+                  className="mt-1.5 border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="email">Email *</Label>
+                <Label htmlFor="email" className="text-sm font-medium text-gray-700">Email *</Label>
                 <Input
                   id="email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleChange('email', e.target.value)}
                   placeholder="john.smith@example.com"
-                  className={errors.email ? 'border-red-500' : ''}
+                  className={`mt-1.5 ${errors.email ? 'border-red-500' : 'border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent'}`}
                 />
                 {errors.email && (
-                  <p className="text-xs text-red-500 mt-1">{errors.email}</p>
+                  <p className="text-xs text-red-500 mt-1.5 font-medium">{errors.email}</p>
                 )}
               </div>
 
               <div>
-                <Label htmlFor="phone">Phone *</Label>
+                <Label htmlFor="phone" className="text-sm font-medium text-gray-700">Phone *</Label>
                 <Input
                   id="phone"
                   value={formData.phone}
                   onChange={(e) => handleChange('phone', e.target.value)}
                   placeholder="+1 (555) 123-4567"
-                  className={errors.phone ? 'border-red-500' : ''}
+                  className={`mt-1.5 ${errors.phone ? 'border-red-500' : 'border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent'}`}
                 />
                 {errors.phone && (
-                  <p className="text-xs text-red-500 mt-1">{errors.phone}</p>
+                  <p className="text-xs text-red-500 mt-1.5 font-medium">{errors.phone}</p>
                 )}
               </div>
             </div>
           </div>
 
           {/* Lead Information */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium text-gray-700">Lead Information</h3>
+          <div className="space-y-4 p-5 bg-gray-50/50 rounded-lg border border-[#E2E7F0]">
+            <h3 className="text-sm font-semibold text-[#001A5B] flex items-center">
+              <span className="w-1 h-5 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+              Lead Information
+            </h3>
             
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="status">Status</Label>
+                <Label htmlFor="status" className="text-sm font-medium text-gray-700">Status</Label>
                 <Select
                   value={formData.status}
                   onValueChange={(value) => handleChange('status', value as LeadFormData['status'])}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="mt-1.5 border-[#E2E7F0]">
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -199,12 +209,12 @@ export function AddLeadModal({ open, onOpenChange, onSave }: AddLeadModalProps) 
               </div>
 
               <div>
-                <Label htmlFor="source">Lead Source</Label>
+                <Label htmlFor="source" className="text-sm font-medium text-gray-700">Lead Source</Label>
                 <Select
                   value={formData.source}
                   onValueChange={(value) => handleChange('source', value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="mt-1.5 border-[#E2E7F0]">
                     <SelectValue placeholder="Select source" />
                   </SelectTrigger>
                   <SelectContent>
@@ -221,37 +231,43 @@ export function AddLeadModal({ open, onOpenChange, onSave }: AddLeadModalProps) 
             </div>
 
             <div>
-              <Label htmlFor="budget">Estimated Budget</Label>
+              <Label htmlFor="budget" className="text-sm font-medium text-gray-700">Estimated Budget</Label>
               <Input
                 id="budget"
                 value={formData.budget}
                 onChange={(e) => handleChange('budget', e.target.value)}
                 placeholder="$50,000"
+                className="mt-1.5 border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
               />
             </div>
 
             <div>
-              <Label htmlFor="notes">Notes</Label>
+              <Label htmlFor="notes" className="text-sm font-medium text-gray-700">Notes</Label>
               <Textarea
                 id="notes"
                 value={formData.notes}
                 onChange={(e) => handleChange('notes', e.target.value)}
                 placeholder="Add any additional notes about this lead..."
                 rows={4}
+                className="mt-1.5 border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
               />
             </div>
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end space-x-2 pt-4 border-t">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
             <Button
               type="button"
               variant="outline"
               onClick={handleClose}
+              className="border-[#E2E7F0] hover:border-gray-300"
             >
               Cancel
             </Button>
-            <Button type="submit">
+            <Button 
+              type="submit"
+              className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] text-white hover:shadow-lg transition-all"
+            >
               Add Lead
             </Button>
           </div>

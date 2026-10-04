@@ -439,7 +439,10 @@ export default function ContactsPage() {
         <div className="px-6 py-4">
           {filteredDepartments.map((dept) => (
             <div key={dept.id} className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">{dept.name}</h3>
+              <h3 className="text-lg font-semibold text-[#001A5B] mb-4 flex items-center">
+                <span className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+                {dept.name}
+              </h3>
               <div className="space-y-2">
                 {dept.contacts.map((contact) => (
                   <ContactListItem 
@@ -478,15 +481,15 @@ export default function ContactsPage() {
             const isExpanded = expandedBranches[branch.id] ?? true // Default to expanded
             
             return (
-              <div key={branch.id} className="mb-4 bg-gray-50 rounded-lg overflow-hidden">
-                <div className="p-4">
+              <div key={branch.id} className="mb-4 bg-white rounded-xl overflow-hidden border border-[#E2E7F0] shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200">
+                <div className="p-5">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 bg-gray-200 rounded flex items-center justify-center flex-shrink-0">
-                        <Building2 className="h-5 w-5 text-gray-600" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-[#001A5B]/10 to-[#000d2e]/10 rounded flex items-center justify-center flex-shrink-0">
+                        <Building2 className="h-5 w-5 text-[#001A5B]" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-gray-900">{branch.title}</h3>
+                        <h3 className="font-semibold text-[#001A5B]">{branch.title}</h3>
                         <p className="text-sm text-gray-500 mt-1">
                           📍 {branch.address}
                         </p>
@@ -497,10 +500,10 @@ export default function ContactsPage() {
                     </div>
                     <button
                       onClick={() => toggleBranch(branch.id)}
-                      className="p-1 hover:bg-gray-200 rounded transition-colors"
+                      className="p-1 hover:bg-[#001A5B]/10 rounded transition-colors"
                     >
                       <ChevronDown 
-                        className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${
+                        className={`h-5 w-5 text-[#001A5B] transition-transform duration-200 ${
                           isExpanded ? '' : '-rotate-90'
                         }`} 
                       />
@@ -569,43 +572,43 @@ export default function ContactsPage() {
       return (
         <div className="px-6 py-4">
           {filteredNotaries.map((notary) => (
-            <div key={notary.id} className="mb-4 bg-white border border-gray-200 rounded-lg p-4">
+            <div key={notary.id} className="mb-4 bg-white border border-[#E2E7F0] rounded-xl p-5 shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded flex items-center justify-center flex-shrink-0">
-                  <User className="h-5 w-5 text-blue-600" />
+                <div className="w-10 h-10 bg-gradient-to-br from-[#001A5B]/10 to-[#000d2e]/10 rounded flex items-center justify-center flex-shrink-0">
+                  <User className="h-5 w-5 text-[#001A5B]" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900">{notary.name}</h3>
+                  <h3 className="font-semibold text-[#001A5B]">{notary.name}</h3>
                   <p className="text-sm text-gray-600">📍 {notary.jurisdiction}</p>
                   <p className="text-sm text-gray-500 mt-1">License: {notary.license} • Seal: {notary.seal}</p>
                   
-                  <div className="flex items-center gap-2 mt-3">
+                  <div className="flex items-center gap-1 mt-3">
                     <Button 
                       variant="ghost" 
                       size="sm" 
-                      className="rounded-full h-8 w-8 p-0"
+                      className="rounded-full h-8 w-8 p-0 hover:bg-[#001A5B]/10 transition-colors"
                       onClick={() => handleCallClick(notary)}
                     >
-                      <Phone className="h-4 w-4 text-gray-600" />
+                      <Phone className="h-4 w-4 text-[#001A5B]" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="rounded-full h-8 w-8 p-0"
+                      className="rounded-full h-8 w-8 p-0 hover:bg-[#001A5B]/10 transition-colors"
                       onClick={() => handleChatClick(notary)}
                     >
-                      <MessageSquare className="h-4 w-4 text-gray-600" />
+                      <MessageSquare className="h-4 w-4 text-[#001A5B]" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="rounded-full h-8 w-8 p-0"
+                      className="rounded-full h-8 w-8 p-0 hover:bg-[#001A5B]/10 transition-colors"
                       onClick={handleVideoClick}
                     >
-                      <VideoIcon className="h-4 w-4 text-gray-600" />
+                      <VideoIcon className="h-4 w-4 text-[#001A5B]" />
                     </Button>
-                    <Button variant="ghost" size="sm" className="rounded-full h-8 w-8 p-0">
-                      <MoreHorizontal className="h-4 w-4 text-gray-600" />
+                    <Button variant="ghost" size="sm" className="rounded-full h-8 w-8 p-0 hover:bg-[#001A5B]/10 transition-colors">
+                      <MoreHorizontal className="h-4 w-4 text-[#001A5B]" />
                     </Button>
                   </div>
                 </div>
@@ -640,7 +643,7 @@ export default function ContactsPage() {
         <div className="px-6 py-4">
           {Object.keys(groupedContacts).sort().map((letter) => (
             <div key={letter} className="mb-6">
-              <h3 className="text-sm font-semibold text-gray-400 mb-3">{letter}</h3>
+              <h3 className="text-sm font-semibold text-[#001A5B]/60 mb-3">{letter}</h3>
               <div className="space-y-2">
                 {groupedContacts[letter].map((contact) => (
                   <ContactListItem 
@@ -705,25 +708,25 @@ export default function ContactsPage() {
       </AlertDialog>
 
       {/* Main Contact List */}
-      <div className="flex-1 bg-white overflow-y-auto">
-        <div className="border-b border-gray-200">
+      <div className="flex-1 bg-gradient-to-br from-blue-50/30 via-slate-50 to-gray-50 overflow-y-auto">
+        <div className="border-b border-gray-200 bg-white shadow-sm">
           <div className="px-6 py-4">
             <div className="flex justify-between items-center mb-4">
               <div>
-                <h1 className="text-2xl font-semibold text-gray-900">Contacts</h1>
-                <p className="text-sm text-gray-500">{contacts.length} contacts</p>
+                <h1 className="text-2xl font-semibold text-[#001A5B] flex items-center">
+                  <span className="w-1 h-8 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+                  Contacts
+                </h1>
+                <p className="text-sm text-gray-500 ml-4">{contacts.length} contacts</p>
               </div>
               <div className="flex space-x-2">
-                <Button variant="outline" className="flex items-center space-x-2">
-                  <Video className="h-4 w-4" />
-                  <span>Invite to meeting</span>
-                </Button>
                 <Button 
-                  variant="outline" 
-                  className="px-2"
+                  className="px-3 border-2 border-[#001A5B]/30 hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 transition-all"
+                  variant="outline"
                   onClick={() => setShowAddContactModal(true)}
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4 mr-1" />
+                  <span>Add Contact</span>
                 </Button>
               </div>
             </div>
@@ -736,7 +739,7 @@ export default function ContactsPage() {
                 placeholder="Search name, phone no."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2.5 border border-[#001A5B]/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#001A5B]/50 focus:border-transparent transition-all"
               />
             </div>
 
@@ -746,10 +749,10 @@ export default function ContactsPage() {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`pb-2 text-sm font-medium whitespace-nowrap ${
+                  className={`pb-2 text-sm font-medium whitespace-nowrap transition-all ${
                     activeTab === tab
-                      ? 'text-blue-600 border-b-2 border-blue-600'
-                      : 'text-gray-500 hover:text-gray-700'
+                      ? 'text-[#001A5B] border-b-2 border-[#001A5B]'
+                      : 'text-gray-500 hover:text-[#001A5B]'
                   }`}
                 >
                   {tab}
@@ -766,22 +769,29 @@ export default function ContactsPage() {
       {/* Right Sidebar */}
       <div className="w-80 border-l border-gray-200 bg-white p-6">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-lg font-semibold text-gray-900">Recent Call Logs</h2>
-          <Button variant="ghost" className="text-blue-600 text-sm">
+          <h2 className="text-lg font-semibold text-[#001A5B] flex items-center">
+            <span className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+            Recent Call Logs
+          </h2>
+          <Button 
+            variant="ghost" 
+            className="text-[#001A5B] hover:bg-[#001A5B]/10 text-sm"
+            onClick={() => router.push('/deskphone')}
+          >
             View All
           </Button>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {recentCalls.map((contact) => (
             <div 
               key={contact.id} 
-              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer"
+              className="flex items-center justify-between p-4 bg-white rounded-xl border border-[#E2E7F0] shadow-sm hover:shadow-md hover:border-gray-300 cursor-pointer transition-all duration-200 group"
               onClick={() => handleCallClick(contact)}
             >
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
-                  <Phone className="h-5 w-5 text-gray-500" />
+                <div className="w-10 h-10 bg-gradient-to-br from-[#001A5B]/10 to-[#000d2e]/10 rounded-full flex items-center justify-center group-hover:from-[#001A5B]/20 group-hover:to-[#000d2e]/20 transition-all">
+                  <Phone className="h-5 w-5 text-[#001A5B]" />
                 </div>
                 <div>
                   <div className="font-medium text-gray-900">{contact.name}</div>
@@ -819,7 +829,7 @@ function ContactListItem({
   onScheduleMeeting: (contact: Contact) => void
 }) {
   return (
-    <div className="flex items-center justify-between py-3 px-3 hover:bg-gray-50 rounded-lg">
+    <div className="flex items-center justify-between py-3 px-4 bg-white rounded-xl border border-[#E2E7F0] shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200">
       <div className="flex items-center space-x-3">
         <div className="relative">
           <Image
@@ -836,7 +846,7 @@ function ContactListItem({
           )}
         </div>
         <div>
-          <div className="font-medium text-gray-900 flex items-center gap-2">
+          <div className="font-medium text-[#001A5B] flex items-center gap-2">
             {contact.name}
             {contact.isFavorite && (
               <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
@@ -845,46 +855,46 @@ function ContactListItem({
           <div className="text-sm text-gray-500">
             {contact.title}
             {contact.type === 'external' && contact.company && (
-              <span className="ml-2 px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">
+              <span className="ml-2 px-2 py-0.5 bg-[#001A5B]/10 text-[#001A5B] rounded text-xs font-medium">
                 External
               </span>
             )}
           </div>
         </div>
       </div>
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-1">
         <Button 
           variant="ghost" 
           size="sm" 
-          className="rounded-full w-8 h-8 p-0"
+          className="rounded-full w-8 h-8 p-0 hover:bg-[#001A5B]/10 transition-colors"
           onClick={(e) => {
             e.stopPropagation()
             onCallClick(contact)
           }}
         >
-          <Phone className="h-4 w-4 text-gray-500" />
+          <Phone className="h-4 w-4 text-[#001A5B]" />
         </Button>
         <Button 
           variant="ghost" 
           size="sm" 
-          className="rounded-full w-8 h-8 p-0"
+          className="rounded-full w-8 h-8 p-0 hover:bg-[#001A5B]/10 transition-colors"
           onClick={(e) => {
             e.stopPropagation()
             onChatClick(contact)
           }}
         >
-          <MessageSquare className="h-4 w-4 text-gray-500" />
+          <MessageSquare className="h-4 w-4 text-[#001A5B]" />
         </Button>
         <Button 
           variant="ghost" 
           size="sm" 
-          className="rounded-full w-8 h-8 p-0"
+          className="rounded-full w-8 h-8 p-0 hover:bg-[#001A5B]/10 transition-colors"
           onClick={(e) => {
             e.stopPropagation()
             onVideoClick()
           }}
         >
-          <VideoIcon className="h-4 w-4 text-gray-500" />
+          <VideoIcon className="h-4 w-4 text-[#001A5B]" />
         </Button>
         
         <DropdownMenu>
@@ -892,10 +902,10 @@ function ContactListItem({
             <Button 
               variant="ghost" 
               size="sm" 
-              className="rounded-full w-8 h-8 p-0"
+              className="rounded-full w-8 h-8 p-0 hover:bg-[#001A5B]/10 transition-colors"
               onClick={(e) => e.stopPropagation()}
             >
-              <MoreHorizontal className="h-4 w-4 text-gray-500" />
+              <MoreHorizontal className="h-4 w-4 text-[#001A5B]" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">

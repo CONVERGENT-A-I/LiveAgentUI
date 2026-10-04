@@ -175,16 +175,24 @@ export function ProvidersTab() {
     })
   }
 
+  const providerCardClasses = "bg-white border border-[#E2E7F0] shadow-sm rounded-lg p-2 sm:p-3 md:p-4 hover:shadow-md hover:border-gray-300 transition-all duration-300"
+  const labelClasses = "text-xs sm:text-sm font-medium text-gray-700"
+  const inputClasses = "mt-1 border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
+  const selectClasses = "border-[#E2E7F0] focus:ring-[#001A5B]/30"
+  const actionButtonClasses = "w-8 h-8 p-0 hover:bg-[#001A5B]/5 hover:text-[#001A5B]"
+  const removeButtonClasses = "w-8 h-8 p-0 hover:bg-red-100 hover:text-red-600"
+  const addButtonClasses = "text-sm text-[#001A5B] border-[#001A5B] hover:bg-[#001A5B] hover:text-white transition-colors"
+
   return (
-    <div className="space-y-8 p-2 sm:p-4 md:p-6 bg-gray-100 max-w-[1200px] mx-auto">
+    <div className="space-y-8 p-2 sm:p-4 md:p-6 max-w-[1200px] mx-auto">
       {/* Borrowers Section */}
       <div>
-        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 text-gray-700">Borrower(s)</h3>
+        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 text-gray-900">Borrower(s)</h3>
         <div className="space-y-4">
           {providers.borrowers.map((borrower) => (
             <div 
               key={borrower.id} 
-              className="bg-white shadow-md rounded-lg p-2 sm:p-3 md:p-4 hover:shadow-lg transition-shadow duration-300"
+              className={providerCardClasses}
               draggable
               onDragStart={() => handleDragStart(borrower)}
               onDragOver={handleDragOver}
@@ -192,29 +200,29 @@ export function ProvidersTab() {
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-4">
                 <div>
-                  <div className="text-xs sm:text-sm text-gray-600">Name</div>
+                  <div className={labelClasses}>Name</div>
                   <Input 
                     value={borrower.name}
                     onChange={(e) => handleProviderChange(borrower.id, 'name', e.target.value)}
-                    className="mt-1 border-gray-300"
+                    className={inputClasses}
                   />
                 </div>
                 <div>
-                  <div className="text-xs sm:text-sm text-gray-600">Email</div>
+                  <div className={labelClasses}>Email</div>
                   <Input 
                     value={borrower.email}
                     onChange={(e) => handleProviderChange(borrower.id, 'email', e.target.value)}
-                    className="mt-1 border-gray-300"
+                    className={inputClasses}
                   />
                 </div>
                 <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                   <div className="w-full sm:w-24 lg:w-32">
-                    <div className="text-xs sm:text-sm text-gray-600">Country</div>
+                    <div className={labelClasses}>Country</div>
                     <Select 
                       value={borrower.countryCode}
                       onValueChange={(value) => handleProviderChange(borrower.id, 'countryCode', value)}
                     >
-                      <SelectTrigger className="border-gray-300">
+                      <SelectTrigger className={selectClasses}>
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
                       <SelectContent>
@@ -224,39 +232,39 @@ export function ProvidersTab() {
                     </Select>
                   </div>
                   <div className="flex-1">
-                    <div className="text-xs sm:text-sm text-gray-600">Phone</div>
+                    <div className={labelClasses}>Phone</div>
                     <Input 
                       value={borrower.phone}
                       onChange={(e) => handleProviderChange(borrower.id, 'phone', e.target.value)}
-                      className="mt-1 border-gray-300"
+                      className={inputClasses}
                     />
                   </div>
                 </div>
               </div>
               <div className="flex flex-wrap justify-end mt-3 md:mt-2 gap-1 sm:gap-2">
-                <Button variant="ghost" size="sm" className="w-8 h-8 p-0 hover:bg-gray-200">
+                <Button variant="ghost" size="sm" className={actionButtonClasses}>
                   <Phone className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="sm" className="w-8 h-8 p-0 hover:bg-gray-200">
+                <Button variant="ghost" size="sm" className={actionButtonClasses}>
                   <MessageSquare className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="sm" className="w-8 h-8 p-0 hover:bg-gray-200">
+                <Button variant="ghost" size="sm" className={actionButtonClasses}>
                   <Video className="h-4 w-4" />
                 </Button>
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="w-8 h-8 p-0 hover:bg-red-100"
+                  className={removeButtonClasses}
                   onClick={() => removeProvider('borrowers', borrower.id)}
                 >
-                  <X className="h-4 w-4 text-red-500" />
+                  <X className="h-4 w-4" />
                 </Button>
               </div>
             </div>
           ))}
           <Button 
             variant="outline" 
-            className="text-sm text-blue-600 border-blue-600 w-full sm:w-auto"
+            className={`${addButtonClasses} w-full sm:w-auto`}
             onClick={() => addProvider('borrowers')}
           >
             + Add Another Borrower
@@ -266,12 +274,12 @@ export function ProvidersTab() {
 
       {/* Lenders Section */}
       <div>
-        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 text-gray-700">Lenders</h3>
+        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 text-gray-900">Lenders</h3>
         <div className="space-y-4">
           {providers.lenders.map((lender) => (
             <div 
               key={lender.id} 
-              className="bg-white shadow-md rounded-lg p-3 md:p-4 hover:shadow-lg transition-shadow duration-300"
+              className={providerCardClasses}
               draggable
               onDragStart={() => handleDragStart(lender)}
               onDragOver={handleDragOver}
@@ -279,29 +287,29 @@ export function ProvidersTab() {
             >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
                 <div>
-                  <div className="text-xs sm:text-sm text-gray-600">{lender.role}</div>
+                  <div className={labelClasses}>{lender.role}</div>
                   <Input 
                     value={lender.name}
                     onChange={(e) => handleProviderChange(lender.id, 'name', e.target.value)}
-                    className="mt-1 border-gray-300"
+                    className={inputClasses}
                   />
                 </div>
                 <div>
-                  <div className="text-xs sm:text-sm text-gray-600">Email</div>
+                  <div className={labelClasses}>Email</div>
                   <Input 
                     value={lender.email}
                     onChange={(e) => handleProviderChange(lender.id, 'email', e.target.value)}
-                    className="mt-1 border-gray-300"
+                    className={inputClasses}
                   />
                 </div>
                 <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                   <div className="w-full sm:w-24 lg:w-32">
-                    <div className="text-xs sm:text-sm text-gray-600">Country</div>
+                    <div className={labelClasses}>Country</div>
                     <Select 
                       value={lender.countryCode}
                       onValueChange={(value) => handleProviderChange(lender.id, 'countryCode', value)}
                     >
-                      <SelectTrigger className="border-gray-300">
+                      <SelectTrigger className={selectClasses}>
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
                       <SelectContent>
@@ -311,18 +319,18 @@ export function ProvidersTab() {
                     </Select>
                   </div>
                   <div className="flex-1">
-                    <div className="text-xs sm:text-sm text-gray-600">Phone</div>
+                    <div className={labelClasses}>Phone</div>
                     <div className="flex space-x-2">
                       <Input 
                         value={lender.phone}
                         onChange={(e) => handleProviderChange(lender.id, 'phone', e.target.value)}
-                        className="mt-1 border-gray-300"
+                        className={inputClasses}
                       />
                       {lender.extension && (
                         <Input 
                           value={lender.extension}
                           onChange={(e) => handleProviderChange(lender.id, 'extension', e.target.value)}
-                          className="mt-1 w-16 sm:w-20 border-gray-300"
+                          className={`${inputClasses} w-16 sm:w-20`}
                           placeholder="Ext."
                         />
                       )}
@@ -331,22 +339,22 @@ export function ProvidersTab() {
                 </div>
               </div>
               <div className="flex flex-wrap justify-end mt-3 md:mt-2 gap-1 sm:gap-2">
-                <Button variant="ghost" size="sm" className="w-8 h-8 p-0 hover:bg-gray-200">
+                <Button variant="ghost" size="sm" className={actionButtonClasses}>
                   <Phone className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="sm" className="w-8 h-8 p-0 hover:bg-gray-200">
+                <Button variant="ghost" size="sm" className={actionButtonClasses}>
                   <MessageSquare className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="sm" className="w-8 h-8 p-0 hover:bg-gray-200">
+                <Button variant="ghost" size="sm" className={actionButtonClasses}>
                   <Video className="h-4 w-4" />
                 </Button>
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="w-8 h-8 p-0 hover:bg-red-100"
+                  className={removeButtonClasses}
                   onClick={() => removeProvider('lenders', lender.id)}
                 >
-                  <X className="h-4 w-4 text-red-500" />
+                  <X className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -354,14 +362,14 @@ export function ProvidersTab() {
           <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
             <Button 
               variant="outline" 
-              className="text-sm text-blue-600 border-blue-600 w-full sm:w-auto"
+              className={`${addButtonClasses} w-full sm:w-auto`}
               onClick={() => addProvider('lenders')}
             >
               + Add Loan Officer
             </Button>
             <Button 
               variant="outline" 
-              className="text-sm text-blue-600 border-blue-600 w-full sm:w-auto"
+              className={`${addButtonClasses} w-full sm:w-auto`}
               onClick={() => addProvider('lenders')}
             >
               + Add Processor
@@ -372,12 +380,12 @@ export function ProvidersTab() {
 
       {/* Settlement Providers Section */}
       <div>
-        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 text-gray-700">Settlement Providers</h3>
+        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 text-gray-900">Settlement Providers</h3>
         <div className="space-y-4">
           {providers.settlement.map((provider) => (
             <div 
               key={provider.id} 
-              className="bg-white shadow-md rounded-lg p-3 md:p-4 hover:shadow-lg transition-shadow duration-300"
+              className={providerCardClasses}
               draggable
               onDragStart={() => handleDragStart(provider)}
               onDragOver={handleDragOver}
@@ -385,38 +393,38 @@ export function ProvidersTab() {
             >
               <div className="space-y-4">
                 <div>
-                  <div className="text-xs sm:text-sm text-gray-600">Title Company Name</div>
+                  <div className={labelClasses}>Title Company Name</div>
                   <Input 
                     value={provider.company}
                     onChange={(e) => handleProviderChange(provider.id, 'company', e.target.value)}
-                    className="mt-1 border-gray-300 w-full"
+                    className={`${inputClasses} w-full`}
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-4">
                   <div>
-                    <div className="text-xs sm:text-sm text-gray-600">Contact Person Name</div>
+                    <div className={labelClasses}>Contact Person Name</div>
                     <Input 
                       value={provider.name}
                       onChange={(e) => handleProviderChange(provider.id, 'name', e.target.value)}
-                      className="mt-1 border-gray-300"
+                      className={inputClasses}
                     />
                   </div>
                   <div>
-                    <div className="text-xs sm:text-sm text-gray-600">Email</div>
+                    <div className={labelClasses}>Email</div>
                     <Input 
                       value={provider.email}
                       onChange={(e) => handleProviderChange(provider.id, 'email', e.target.value)}
-                      className="mt-1 border-gray-300"
+                      className={inputClasses}
                     />
                   </div>
                   <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                     <div className="w-full sm:w-24 lg:w-32">
-                      <div className="text-xs sm:text-sm text-gray-600">Country</div>
+                      <div className={labelClasses}>Country</div>
                       <Select 
                         value={provider.countryCode}
                         onValueChange={(value) => handleProviderChange(provider.id, 'countryCode', value)}
                       >
-                        <SelectTrigger className="border-gray-300">
+                        <SelectTrigger className={selectClasses}>
                           <SelectValue placeholder="Select" />
                         </SelectTrigger>
                         <SelectContent>
@@ -426,24 +434,23 @@ export function ProvidersTab() {
                       </Select>
                     </div>
                     <div className="flex-1">
-                      <div className="text-xs sm:text-sm text-gray-600">Phone</div>
+                      <div className={labelClasses}>Phone</div>
                       <Input 
                         value={provider.phone}
                         onChange={(e) => handleProviderChange(provider.id, 'phone', e.target.value)}
-                        className="mt-1 border-gray-300"
+                        className={inputClasses}
                       />
                     </div>
                   </div>
                 </div>
               </div>
-              {/* Action Buttons */}
             </div>
           ))}
           <div className="flex space-x-2">
-            <Button variant="outline" className="text-sm text-blue-600 border-blue-600">
+            <Button variant="outline" className={addButtonClasses}>
               + Add Attorney
             </Button>
-            <Button variant="outline" className="text-sm text-blue-600 border-blue-600">
+            <Button variant="outline" className={addButtonClasses}>
               + Add Signing Agent
             </Button>
           </div>
@@ -452,12 +459,12 @@ export function ProvidersTab() {
 
       {/* Notary Section */}
       <div>
-        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 text-gray-700">Notary</h3>
+        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 text-gray-900">Notary</h3>
         <div className="space-y-4">
           {providers.notary.map((notary) => (
             <div 
               key={notary.id} 
-              className="bg-white shadow-md rounded-lg p-3 md:p-4 hover:shadow-lg transition-shadow duration-300"
+              className={providerCardClasses}
               draggable
               onDragStart={() => handleDragStart(notary)}
               onDragOver={handleDragOver}
@@ -466,20 +473,20 @@ export function ProvidersTab() {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <div className="text-xs sm:text-sm text-gray-600">Notary Title</div>
+                    <div className={labelClasses}>Notary Title</div>
                     <Input 
                       value={notary.notaryInfo?.title}
                       onChange={(e) => handleProviderChange(notary.id, 'notaryInfo.title', e.target.value)}
-                      className="mt-1 border-gray-300"
+                      className={inputClasses}
                     />
                   </div>
                   <div>
-                    <div className="text-xs sm:text-sm text-gray-600">Notary Jurisdiction</div>
+                    <div className={labelClasses}>Notary Jurisdiction</div>
                     <Select 
                       value={notary.notaryInfo?.jurisdiction}
                       onValueChange={(value) => handleProviderChange(notary.id, 'notaryInfo.jurisdiction', value)}
                     >
-                      <SelectTrigger className="border-gray-300">
+                      <SelectTrigger className={selectClasses}>
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
                       <SelectContent>
@@ -492,30 +499,30 @@ export function ProvidersTab() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <div className="text-xs sm:text-sm text-gray-600">Notary's License Number</div>
+                    <div className={labelClasses}>Notary's License Number</div>
                     <Input 
                       value={notary.notaryInfo?.licenseNumber}
                       onChange={(e) => handleProviderChange(notary.id, 'notaryInfo.licenseNumber', e.target.value)}
-                      className="mt-1 border-gray-300"
+                      className={inputClasses}
                     />
                   </div>
                   <div>
-                    <div className="text-xs sm:text-sm text-gray-600">Notary's License Expiry Date</div>
+                    <div className={labelClasses}>Notary's License Expiry Date</div>
                     <Input 
                       type="date"
                       value={notary.notaryInfo?.expirationDate}
                       onChange={(e) => handleProviderChange(notary.id, 'notaryInfo.expirationDate', e.target.value)}
-                      className="mt-1 border-gray-300"
+                      className={inputClasses}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-xs sm:text-sm text-gray-600">Seal</div>
+                  <div className={labelClasses}>Seal</div>
                   <Input 
                     value={notary.notaryInfo?.seal}
                     onChange={(e) => handleProviderChange(notary.id, 'notaryInfo.seal', e.target.value)}
-                    className="mt-1 border-gray-300"
+                    className={inputClasses}
                   />
                 </div>
 
@@ -525,36 +532,35 @@ export function ProvidersTab() {
                     onCheckedChange={(checked) => 
                       handleProviderChange(notary.id, 'notaryInfo.setAsWitness', checked.toString())
                     }
-                    className="focus:ring-indigo-500"
                   />
                   <span className="text-xs sm:text-sm text-gray-600">Set as witness</span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <div className="text-xs sm:text-sm text-gray-600">Contact Person Name</div>
+                    <div className={labelClasses}>Contact Person Name</div>
                     <Input 
                       value={notary.name}
                       onChange={(e) => handleProviderChange(notary.id, 'name', e.target.value)}
-                      className="mt-1 border-gray-300"
+                      className={inputClasses}
                     />
                   </div>
                   <div>
-                    <div className="text-xs sm:text-sm text-gray-600">Email</div>
+                    <div className={labelClasses}>Email</div>
                     <Input 
                       value={notary.email}
                       onChange={(e) => handleProviderChange(notary.id, 'email', e.target.value)}
-                      className="mt-1 border-gray-300"
+                      className={inputClasses}
                     />
                   </div>
                   <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                     <div className="w-full sm:w-24 lg:w-32">
-                      <div className="text-xs sm:text-sm text-gray-600">Country</div>
+                      <div className={labelClasses}>Country</div>
                       <Select 
                         value={notary.countryCode}
                         onValueChange={(value) => handleProviderChange(notary.id, 'countryCode', value)}
                       >
-                        <SelectTrigger className="border-gray-300">
+                        <SelectTrigger className={selectClasses}>
                           <SelectValue placeholder="Select" />
                         </SelectTrigger>
                         <SelectContent>
@@ -564,11 +570,11 @@ export function ProvidersTab() {
                       </Select>
                     </div>
                     <div className="flex-1">
-                      <div className="text-xs sm:text-sm text-gray-600">Phone</div>
+                      <div className={labelClasses}>Phone</div>
                       <Input 
                         value={notary.phone}
                         onChange={(e) => handleProviderChange(notary.id, 'phone', e.target.value)}
-                        className="mt-1 border-gray-300"
+                        className={inputClasses}
                       />
                     </div>
                   </div>
@@ -581,12 +587,12 @@ export function ProvidersTab() {
 
       {/* Other Participants Section */}
       <div>
-        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 text-gray-700">Other Participants</h3>
+        <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-4 text-gray-900">Other Participants</h3>
         <div className="space-y-4">
           {providers.other.map((participant) => (
             <div 
               key={participant.id} 
-              className="bg-white shadow-md rounded-lg p-3 md:p-4 hover:shadow-lg transition-shadow duration-300"
+              className={providerCardClasses}
               draggable
               onDragStart={() => handleDragStart(participant)}
               onDragOver={handleDragOver}
@@ -594,29 +600,29 @@ export function ProvidersTab() {
             >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
                 <div>
-                  <div className="text-xs sm:text-sm text-gray-600">{participant.role}</div>
+                  <div className={labelClasses}>{participant.role}</div>
                   <Input 
                     value={participant.name}
                     onChange={(e) => handleProviderChange(participant.id, 'name', e.target.value)}
-                    className="mt-1 border-gray-300"
+                    className={inputClasses}
                   />
                 </div>
                 <div>
-                  <div className="text-xs sm:text-sm text-gray-600">Email</div>
+                  <div className={labelClasses}>Email</div>
                   <Input 
                     value={participant.email}
                     onChange={(e) => handleProviderChange(participant.id, 'email', e.target.value)}
-                    className="mt-1 border-gray-300"
+                    className={inputClasses}
                   />
                 </div>
                 <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                   <div className="w-full sm:w-24 lg:w-32">
-                    <div className="text-xs sm:text-sm text-gray-600">Country</div>
+                    <div className={labelClasses}>Country</div>
                     <Select 
                       value={participant.countryCode}
                       onValueChange={(value) => handleProviderChange(participant.id, 'countryCode', value)}
                     >
-                      <SelectTrigger className="border-gray-300">
+                      <SelectTrigger className={selectClasses}>
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
                       <SelectContent>
@@ -626,39 +632,39 @@ export function ProvidersTab() {
                     </Select>
                   </div>
                   <div className="flex-1">
-                    <div className="text-xs sm:text-sm text-gray-600">Phone</div>
+                    <div className={labelClasses}>Phone</div>
                     <Input 
                       value={participant.phone}
                       onChange={(e) => handleProviderChange(participant.id, 'phone', e.target.value)}
-                      className="mt-1 border-gray-300"
+                      className={inputClasses}
                     />
                   </div>
                 </div>
               </div>
               <div className="flex flex-wrap justify-end mt-3 md:mt-2 gap-1 sm:gap-2">
-                <Button variant="ghost" size="sm" className="w-8 h-8 p-0 hover:bg-gray-200">
+                <Button variant="ghost" size="sm" className={actionButtonClasses}>
                   <Phone className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="sm" className="w-8 h-8 p-0 hover:bg-gray-200">
+                <Button variant="ghost" size="sm" className={actionButtonClasses}>
                   <MessageSquare className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="sm" className="w-8 h-8 p-0 hover:bg-gray-200">
+                <Button variant="ghost" size="sm" className={actionButtonClasses}>
                   <Video className="h-4 w-4" />
                 </Button>
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="w-8 h-8 p-0 hover:bg-red-100"
+                  className={removeButtonClasses}
                   onClick={() => removeProvider('other', participant.id)}
                 >
-                  <X className="h-4 w-4 text-red-500" />
+                  <X className="h-4 w-4" />
                 </Button>
               </div>
             </div>
           ))}
           <Button 
             variant="outline" 
-            className="text-sm text-blue-600 border-blue-600 w-full sm:w-auto"
+            className={`${addButtonClasses} w-full sm:w-auto`}
             onClick={() => addProvider('other')}
           >
             + Add Another Witness

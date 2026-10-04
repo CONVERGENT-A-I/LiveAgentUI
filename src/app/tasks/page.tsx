@@ -186,7 +186,7 @@ export default function TasksPage() {
   }
 
   return (
-    <div className="flex-1 bg-gray-50">
+    <div className="flex-1 min-h-screen bg-gradient-to-br from-blue-50/30 via-slate-50 to-gray-50">
       <AddTaskModal 
         open={showAddModal} 
         onOpenChange={setShowAddModal}
@@ -194,73 +194,89 @@ export default function TasksPage() {
       />
       
       {/* Header */}
-      <div className="border-b bg-white">
+      <div className="border-b border-[#E2E7F0] bg-white/80 backdrop-blur-sm">
         <div className="flex items-center justify-between px-6 py-4">
-        <div className="flex justify-between items-center mb-4">
-            <div>
-              <h1 className="text-2xl font-semibold text-gray-900">Tasks</h1>
-              <p className="text-sm text-gray-500">All Workflows</p>
+        <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-2">
+              <div className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full"></div>
+              <div>
+                <h1 className="text-2xl font-semibold text-gray-900">Tasks</h1>
+                <p className="text-sm text-gray-500">All Workflows</p>
+              </div>
             </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={clearFilters}>
+            <Button 
+              variant="outline" 
+              onClick={clearFilters}
+              className="border-[#E2E7F0] hover:border-gray-300 hover:shadow-sm transition-all"
+            >
               Clear Filters
             </Button>
-            <Button onClick={() => setShowAddModal(true)}>Add New</Button>
+            <Button 
+              onClick={() => setShowAddModal(true)}
+              className="bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-md transition-shadow"
+            >
+              Add New
+            </Button>
           </div>
         </div>
       </div>
 
       <div className="p-6">
         {/* Filter Row */}
-        <div className="bg-white p-4 rounded-lg shadow mb-6">
+        <div className="bg-white p-4 rounded-lg border border-[#E2E7F0] shadow-sm mb-6">
           <div className="grid grid-cols-4 gap-4">
             {/* Title Filter */}
             <div>
-              <label className="text-sm text-gray-500 mb-1 block">Title</label>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Title</label>
               <Input
                 placeholder="Filter by title"
                 value={filters.title}
                 onChange={(e) => setFilters({ ...filters, title: e.target.value })}
+                className="border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
               />
             </div>
 
             {/* Address Filter */}
             <div>
-              <label className="text-sm text-gray-500 mb-1 block">Address</label>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Address</label>
               <Input
                 placeholder="Filter by address"
                 value={filters.address}
                 onChange={(e) => setFilters({ ...filters, address: e.target.value })}
+                className="border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
               />
             </div>
 
             {/* ULAD Filter */}
             <div>
-              <label className="text-sm text-gray-500 mb-1 block">ULAD</label>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">ULAD</label>
               <Input
                 placeholder="Filter by ULAD"
                 value={filters.ulad}
                 onChange={(e) => setFilters({ ...filters, ulad: e.target.value })}
+                className="border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
               />
             </div>
 
             {/* Loan Number Filter */}
             <div>
-              <label className="text-sm text-gray-500 mb-1 block">Loan Number</label>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Loan Number</label>
               <Input
                 placeholder="Filter by loan number"
                 value={filters.loanNumber}
                 onChange={(e) => setFilters({ ...filters, loanNumber: e.target.value })}
+                className="border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
               />
             </div>
 
             {/* Assignee Filter Dropdown */}
             <div>
-              <label className="text-sm text-gray-500 mb-1 block">Assignee</label>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Assignee</label>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="w-full justify-between">
+                  <Button variant="outline" className="w-full justify-between border-[#E2E7F0] hover:border-gray-300">
                     {filters.assignee || 'Select Assignee'}
                     <ChevronDown className="h-4 w-4 opacity-50" />
                   </Button>
@@ -280,10 +296,10 @@ export default function TasksPage() {
 
             {/* Status Filter Dropdown */}
             <div>
-              <label className="text-sm text-gray-500 mb-1 block">Status</label>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Status</label>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" className="w-full justify-between">
+                  <Button variant="outline" className="w-full justify-between border-[#E2E7F0] hover:border-gray-300">
                     {filters.status || 'Select Status'}
                     <ChevronDown className="h-4 w-4 opacity-50" />
                   </Button>
@@ -303,31 +319,33 @@ export default function TasksPage() {
 
             {/* Date Filters */}
             <div>
-              <label className="text-sm text-gray-500 mb-1 block">Application Date</label>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Application Date</label>
               <Input
                 type="date"
                 value={filters.applicationDate}
                 onChange={(e) => setFilters({ ...filters, applicationDate: e.target.value })}
+                className="border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="text-sm text-gray-500 mb-1 block">Closing Date</label>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Closing Date</label>
               <Input
                 type="date"
                 value={filters.closingDate}
                 onChange={(e) => setFilters({ ...filters, closingDate: e.target.value })}
+                className="border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
               />
             </div>
           </div>
         </div>
 
         {/* Tasks Table */}
-        <div className="bg-white rounded-lg shadow">
+        <div className="bg-white rounded-lg border border-[#E2E7F0] shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-200">
+                <tr className="border-b border-[#E2E7F0]">
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ULAD</th>
@@ -339,11 +357,11 @@ export default function TasksPage() {
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Closing Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-[#E2E7F0]">
                 {filteredTasks.map((task) => (
                   <tr 
                     key={task.id}
-                    className="hover:bg-gray-50 cursor-pointer"
+                    className="hover:bg-[#001A5B]/5 cursor-pointer transition-colors"
                     onClick={() => router.push(`/tasks/${task.id}`)}
                   >
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{task.title}</td>
@@ -372,7 +390,7 @@ export default function TasksPage() {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="w-full bg-gray-200 rounded-full h-2.5">
                         <div 
-                          className="bg-blue-600 h-2.5 rounded-full" 
+                          className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] h-2.5 rounded-full transition-all" 
                           style={{ width: `${task.progress}%` }}
                         ></div>
                       </div>

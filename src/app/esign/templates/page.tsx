@@ -169,37 +169,37 @@ export default function TemplatesPage() {
   })
 
   const TemplateCard = ({ template }: { template: Template }) => (
-    <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+    <div className="bg-white p-5 rounded-xl border border-[#E2E7F0] shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200">
       <div className="flex justify-between items-start mb-4">
         <div 
           className="flex items-center flex-1 cursor-pointer"
           onClick={() => handleCardClick(template)}
         >
-          <div className="p-2 bg-gray-50 rounded-lg">
-            <FileText className="h-5 w-5 text-gray-600" />
+          <div className="p-3 bg-[#001A5B]/5 rounded-lg">
+            <FileText className="h-5 w-5 text-[#001A5B]" />
           </div>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button 
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 hover:text-[#001A5B] hover:bg-[#001A5B]/5 rounded-lg p-1.5 transition-colors"
               onClick={(e) => e.stopPropagation()}
             >
               <MoreHorizontal className="h-5 w-5" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem onClick={() => handleEdit(template)}>
+            <DropdownMenuItem onClick={() => handleEdit(template)} className="cursor-pointer">
               <Edit className="h-4 w-4 mr-2" />
               Edit
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => handleArchive(template)}>
+            <DropdownMenuItem onClick={() => handleArchive(template)} className="cursor-pointer">
               <Archive className="h-4 w-4 mr-2" />
               Archive
             </DropdownMenuItem>
             <DropdownMenuItem 
               onClick={() => handleDelete(template)}
-              className="text-red-600 focus:text-red-600"
+              className="text-red-600 focus:text-red-600 cursor-pointer"
             >
               <Trash2 className="h-4 w-4 mr-2" />
               Delete
@@ -211,7 +211,7 @@ export default function TemplatesPage() {
         className="cursor-pointer"
         onClick={() => handleCardClick(template)}
       >
-        <h3 className="text-sm font-medium text-gray-900 mb-1 hover:text-blue-600">{template.name}</h3>
+        <h3 className="text-sm font-semibold text-[#001A5B] mb-2 hover:text-[#000d2e] transition-colors">{template.name}</h3>
         <div className="text-xs text-gray-500 mb-4">
           {template.documents} Document • {template.signers} Signers
         </div>
@@ -222,15 +222,15 @@ export default function TemplatesPage() {
                 <Image
                   src={assignee.avatar}
                   alt={assignee.name}
-                  width={24}
-                  height={24}
-                  className="rounded-full border-2 border-white ring-2 ring-gray-50"
+                  width={28}
+                  height={28}
+                  className="rounded-full border-2 border-white ring-2 ring-gray-100"
                 />
               </div>
             ))}
           </div>
           {template.hasMore && (
-            <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">+22</span>
+            <span className="ml-2 text-xs bg-[#001A5B]/10 text-[#001A5B] px-2 py-1 rounded-full font-medium">+22</span>
           )}
         </div>
       </div>
@@ -238,7 +238,7 @@ export default function TemplatesPage() {
   )
 
   return (
-    <div className="flex-1">
+    <div className="flex-1 bg-gradient-to-br from-blue-50/30 via-slate-50 to-gray-50">
       <CreateTemplateModal 
         open={showCreateModal} 
         onOpenChange={setShowCreateModal} 
@@ -264,8 +264,8 @@ export default function TemplatesPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmArchive}>Archive</AlertDialogAction>
+            <AlertDialogCancel className="border-[#E2E7F0] hover:border-gray-300">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmArchive} className="bg-gradient-to-r from-[#001A5B] to-[#000d2e] hover:shadow-lg">Archive</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -280,7 +280,7 @@ export default function TemplatesPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="border-[#E2E7F0] hover:border-gray-300">Cancel</AlertDialogCancel>
             <AlertDialogAction 
               onClick={confirmDelete}
               className="bg-red-600 hover:bg-red-700"
@@ -291,16 +291,19 @@ export default function TemplatesPage() {
         </AlertDialogContent>
       </AlertDialog>
       
-      <div className="border-b border-gray-200">
+      <div className="border-b border-gray-200 bg-white shadow-sm">
         <div className="px-6 py-4">
           <div className="flex justify-between items-center mb-4">
             <div>
-              <h1 className="text-2xl font-semibold text-gray-900">Templates</h1>
-              <p className="text-sm text-gray-500">Create and manage templates</p>
+              <h1 className="text-2xl font-semibold text-[#001A5B] flex items-center">
+                <span className="w-1 h-8 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
+                Templates
+              </h1>
+              <p className="text-sm text-gray-500 ml-4">Create and manage templates</p>
             </div>
             <div className="flex space-x-2">
               <Button 
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 bg-gradient-to-br from-[#001A5B] to-[#000d2e] text-white hover:shadow-lg transition-all"
                 onClick={() => setShowCreateModal(true)}
               >
                 <Plus className="h-4 w-4" />
@@ -316,7 +319,7 @@ export default function TemplatesPage() {
               <input
                 type="text"
                 placeholder="Search template name"
-                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2.5 border border-[#001A5B]/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#001A5B]/50 focus:border-transparent transition-all"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -326,7 +329,7 @@ export default function TemplatesPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex items-center space-x-2"
+                  className="flex items-center space-x-2 border-[#E2E7F0] hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 transition-all"
                   onClick={() => setShowStatusFilter(!showStatusFilter)}
                 >
                   <span>
@@ -336,13 +339,13 @@ export default function TemplatesPage() {
                 </Button>
 
                 {showStatusFilter && (
-                  <div className="absolute z-10 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200">
+                  <div className="absolute z-10 mt-2 w-56 bg-white rounded-lg shadow-lg border border-[#E2E7F0]">
                     <div className="p-2">
                       <div className="max-h-64 overflow-y-auto">
                         {statuses.map((status) => (
                           <div
                             key={status.id}
-                            className="flex items-center px-4 py-2 hover:bg-gray-50 cursor-pointer"
+                            className="flex items-center px-4 py-2 hover:bg-[#001A5B]/5 cursor-pointer rounded-lg transition-colors"
                             onClick={() => toggleStatus(status)}
                           >
                             <div className="flex items-center flex-1">
@@ -350,7 +353,7 @@ export default function TemplatesPage() {
                               <span className="ml-2 text-xs text-gray-500">({status.count})</span>
                             </div>
                             <div className={`w-5 h-5 border rounded-sm flex items-center justify-center
-                              ${selectedStatuses.find(s => s.id === status.id) ? 'bg-blue-500 border-blue-500' : 'border-gray-300'}`}>
+                              ${selectedStatuses.find(s => s.id === status.id) ? 'bg-[#001A5B] border-[#001A5B]' : 'border-gray-300'}`}>
                               {selectedStatuses.find(s => s.id === status.id) && (
                                 <Check className="h-3 w-3 text-white" />
                               )}
@@ -366,13 +369,13 @@ export default function TemplatesPage() {
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 border-[#E2E7F0] hover:border-[#001A5B]/50 hover:bg-[#001A5B]/5 transition-all"
                 onClick={() => setShowFilters(!showFilters)}
               >
-                <Filter className={`h-4 w-4 ${showFilters ? 'text-blue-600' : ''}`} />
+                <Filter className={`h-4 w-4 ${showFilters ? 'text-[#001A5B]' : ''}`} />
                 <span>Filter</span>
                 {selectedStatuses.length > 0 && (
-                  <div className="w-5 h-5 rounded-full bg-blue-500 text-white text-xs flex items-center justify-center">
+                  <div className="w-5 h-5 rounded-full bg-[#001A5B] text-white text-xs flex items-center justify-center font-semibold">
                     {selectedStatuses.length}
                   </div>
                 )}
@@ -388,7 +391,7 @@ export default function TemplatesPage() {
                 {selectedStatuses.map(status => (
                   <span
                     key={status.id}
-                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                    className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#001A5B]/10 text-[#001A5B]"
                   >
                     {status.name}
                   </span>
@@ -396,7 +399,7 @@ export default function TemplatesPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-blue-600"
+                  className="text-[#001A5B] hover:bg-[#001A5B]/10"
                   onClick={clearFilters}
                 >
                   Clear All
@@ -410,7 +413,10 @@ export default function TemplatesPage() {
       {/* Templates Grid */}
       <div className="p-6">
         <div className="mb-4">
-          <h2 className="text-sm font-medium text-gray-500">Drafts</h2>
+          <h2 className="text-sm font-semibold text-[#001A5B] flex items-center">
+            <span className="w-1 h-4 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+            Drafts
+          </h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {filteredTemplates.map((template) => (
@@ -421,7 +427,10 @@ export default function TemplatesPage() {
         {/* Alphabetical Sections */}
         <div className="mt-8">
           <div className="mb-4">
-            <h2 className="text-sm font-medium text-gray-500">A</h2>
+            <h2 className="text-sm font-semibold text-[#001A5B] flex items-center">
+              <span className="w-1 h-4 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+              A
+            </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {templates.map((template) => (
@@ -432,7 +441,10 @@ export default function TemplatesPage() {
 
         <div className="mt-8">
           <div className="mb-4">
-            <h2 className="text-sm font-medium text-gray-500">B</h2>
+            <h2 className="text-sm font-semibold text-[#001A5B] flex items-center">
+              <span className="w-1 h-4 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-2"></span>
+              B
+            </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {templates.slice(0, 2).map((template) => (

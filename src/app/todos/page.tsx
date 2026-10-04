@@ -197,8 +197,8 @@ export default function TodosPage() {
   const getLabelById = (id: string) => labels.find(label => label.id === id)
 
   return (
-    <div className="flex-1">
-      <div className="border-b border-gray-200">
+    <div className="flex-1 min-h-screen bg-gradient-to-br from-blue-50/30 via-slate-50 to-gray-50">
+      <div className="border-b border-[#E2E7F0] bg-white/80 backdrop-blur-sm">
         <div className="px-6 py-4">
           <div className="flex justify-between items-center mb-4">
             <div>
@@ -208,11 +208,12 @@ export default function TodosPage() {
               <Button 
                 variant="outline"
                 onClick={() => setLabelsDialogOpen(true)}
+                className="border-[#E2E7F0] hover:border-gray-300 hover:shadow-sm transition-all"
               >
                 Manage Labels
               </Button>
               <Button 
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 bg-gradient-to-br from-[#001A5B] to-[#000d2e] hover:shadow-md transition-shadow"
                 onClick={() => setShowNewTodoModal(true)}
               >
                 <Plus className="h-4 w-4" />
@@ -227,9 +228,9 @@ export default function TodosPage() {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab as 'In Progress' | 'In Review' | 'Done')}
-                className={`pb-2 text-sm font-medium ${
+                className={`pb-2 text-sm font-medium transition-colors ${
                   activeTab === tab
-                    ? 'text-blue-600 border-b-2 border-blue-600'
+                    ? 'text-[#001A5B] border-b-2 border-[#001A5B]'
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
@@ -245,9 +246,10 @@ export default function TodosPage() {
         {/* Today & Unscheduled Section */}
         <div className="mb-8">
           <div 
-            className="flex items-center space-x-2 mb-4 cursor-pointer"
+            className="flex items-center space-x-2 mb-4 cursor-pointer group"
             onClick={() => toggleSection('today')}
           >
+            <div className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full"></div>
             <h2 className="text-sm font-medium text-gray-900">Today & Unscheduled</h2>
             <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
               {groupedTodos.today.length}
@@ -275,9 +277,10 @@ export default function TodosPage() {
         {/* Tomorrow Section */}
         <div className="mb-8">
           <div 
-            className="flex items-center space-x-2 mb-4 cursor-pointer"
+            className="flex items-center space-x-2 mb-4 cursor-pointer group"
             onClick={() => toggleSection('tomorrow')}
           >
+            <div className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full"></div>
             <h2 className="text-sm font-medium text-gray-900">Tomorrow</h2>
             <span className="bg-gray-200 text-gray-600 text-xs rounded-full w-5 h-5 flex items-center justify-center">
               {groupedTodos.tomorrow.length}
@@ -305,9 +308,10 @@ export default function TodosPage() {
         {/* Next Week Section */}
         <div className="mb-8">
           <div 
-            className="flex items-center space-x-2 mb-4 cursor-pointer"
+            className="flex items-center space-x-2 mb-4 cursor-pointer group"
             onClick={() => toggleSection('nextWeek')}
           >
+            <div className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full"></div>
             <h2 className="text-sm font-medium text-gray-900">Next Week</h2>
             <span className="bg-gray-200 text-gray-600 text-xs rounded-full w-5 h-5 flex items-center justify-center">
               {groupedTodos.nextWeek.length}
@@ -335,9 +339,10 @@ export default function TodosPage() {
         {/* Later Section */}
         <div>
           <div 
-            className="flex items-center space-x-2 mb-4 cursor-pointer"
+            className="flex items-center space-x-2 mb-4 cursor-pointer group"
             onClick={() => toggleSection('later')}
           >
+            <div className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full"></div>
             <h2 className="text-sm font-medium text-gray-900">Later</h2>
             <span className="bg-gray-200 text-gray-600 text-xs rounded-full w-5 h-5 flex items-center justify-center">
               {groupedTodos.later.length}
