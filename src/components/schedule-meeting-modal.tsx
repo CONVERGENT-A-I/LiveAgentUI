@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
-import { X, Calendar as CalendarIcon, Clock, Search, ChevronLeft } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { X, Calendar as CalendarIcon, Clock, Search, ChevronLeft, Building2, MapPin, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
+import { Badge } from '@/components/ui/badge'
 import {
   Dialog,
   DialogContent,
@@ -27,40 +28,36 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { format } from 'date-fns'
-import Image from 'next/image'
+import { NMLSIdDisplay } from '@/components/contacts/NMLSIdDisplay'
+import { CompanyTypeBadge } from '@/components/contacts/CompanyTypeBadge'
+import { mockMLOs, mockCompanies, mockBranches, getMLODisplayName } from '@/data'
+import type { CompanyType } from '@/types'
 
-interface Contact {
+type EntityType = 'mlo' | 'company' | 'branch' | 'internal'
+
+interface MeetingParticipant {
   id: string
+  entityType: EntityType
+  entityId: string
   name: string
-  title?: string
+  nmlsId?: string
+  licenseStatus?: string
+  companyName?: string
+  companyType?: CompanyType
   avatar?: string
-  department?: string
-  phone?: string
-  email?: string
-  branch?: string
-  status?: 'online' | 'offline'
-  type?: 'internal' | 'external' | 'notary' | 'contact' | 'phone' | 'email'
-  isFavorite?: boolean
-  notaryInfo?: {
-    jurisdiction: string
-    license: string
-    expiryDate: string
-    seal: string
-  }
-  company?: string
+  role?: string
 }
 
 interface ScheduleMeetingModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  preselectedContact?: Contact
-  allContacts?: Contact[]
+  preselectedContact?: MeetingParticipant
   onSchedule?: (meeting: {
     title: string
     date: Date
     startTime: string
     endTime: string
-    participants: Contact[]
+    participants: MeetingParticipant[]
   }) => void
 }
 
@@ -76,22 +73,70 @@ const timeSlots = Array.from({ length: 48 }, (_, i) => {
   return `${displayHour.toString().padStart(2, '0')}:${minute} ${period}`
 })
 
+// Helper to get entity details from NMLS data
+const getEntityDetails = (entityType: EntityType, entityId: string): MeetingParticipant | null => {
+  switch (entityType) {
+    case 'mlo': {
+      const mlo = mockMLOs.find(m => m.id === entityId)
+      if (!mlo) return null
+      const company = mlo.currentCompanyId ? mockCompanies.find(c => c.id === mlo.currentCompanyId) : null
+      return {
+        id: `mlo-${mlo.id}`,
+        entityType: 'mlo',
+        entityId: mlo.id,
+        name: getMLODisplayName(mlo),
+        nmlsId: mlo.nmlsId,
+        licenseStatus: mlo.mloStatus,
+        companyName: company?.legalName,
+        avatar: mlo.avatarUrl
+      }
+    }
+    case 'company': {
+      const company = mockCompanies.find(c => c.id === entityId)
+      if (!company) return null
+      return {
+        id: `company-${company.id}`,
+        entityType: 'company',
+        entityId: company.id,
+        name: company.legalName,
+        nmlsId: company.nmlsCompanyId,
+        companyType: company.companyType,
+        avatar: company.logoUrl
+      }
+    }
+    case 'branch': {
+      const branch = mockBranches.find(b => b.id === entityId)
+      if (!branch) return null
+      const company = mockCompanies.find(c => c.id === branch.companyId)
+      return {
+        id: `branch-${branch.id}`,
+        entityType: 'branch',
+        entityId: branch.id,
+        name: branch.branchName,
+        companyName: company?.legalName,
+        companyType: company?.companyType
+      }
+    }
+    default:
+      return null
+  }
+}
+
 export function ScheduleMeetingModal({ 
   open, 
   onOpenChange,
   preselectedContact,
-  allContacts = [],
   onSchedule
 }: ScheduleMeetingModalProps) {
   const [meetingTitle, setMeetingTitle] = useState('ConvergentAI Meeting')
-  const [meetingId] = useState(generateMeetingId())
+  const [meetingId, setMeetingId] = useState('') // Initialize empty to avoid hydration mismatch
   const [selectedDate, setSelectedDate] = useState<Date>()
   const [startTime, setStartTime] = useState('11:00 AM')
   const [endTime, setEndTime] = useState('11:30 AM')
   const [allDay, setAllDay] = useState(false)
   const [repeatOption, setRepeatOption] = useState('does-not-repeat')
   const [meetingPurpose, setMeetingPurpose] = useState('')
-  const [selectedParticipants, setSelectedParticipants] = useState<Contact[]>(
+  const [selectedParticipants, setSelectedParticipants] = useState<MeetingParticipant[]>(
     preselectedContact ? [preselectedContact] : []
   )
   const [sendNotification, setSendNotification] = useState(true)
@@ -100,7 +145,48 @@ export function ScheduleMeetingModal({
   const [showAddParticipants, setShowAddParticipants] = useState(false)
   const [showDatePicker, setShowDatePicker] = useState(false)
   const [participantSearch, setParticipantSearch] = useState('')
-  const [addParticipantTab, setAddParticipantTab] = useState<'All' | 'Favorites' | 'Departments' | 'Branches' | 'External'>('All')
+  const [addParticipantTab, setAddParticipantTab] = useState<EntityType>('mlo')
+  const [filterActiveOnly, setFilterActiveOnly] = useState(true)
+
+  // Generate meeting ID on client side only
+  useEffect(() => {
+    if (!meetingId) {
+      setMeetingId(generateMeetingId())
+    }
+  }, [])
+
+  // Filter MLOs
+  const filteredMLOs = mockMLOs.filter(mlo => {
+    if (filterActiveOnly && mlo.mloStatus !== 'active') return false
+    if (!participantSearch) return true
+    const query = participantSearch.toLowerCase()
+    return (
+      mlo.firstName.toLowerCase().includes(query) ||
+      mlo.lastName.toLowerCase().includes(query) ||
+      mlo.nmlsId.includes(query)
+    )
+  })
+
+  // Filter Companies
+  const filteredCompanies = mockCompanies.filter(company => {
+    if (!participantSearch) return true
+    const query = participantSearch.toLowerCase()
+    return (
+      company.legalName.toLowerCase().includes(query) ||
+      company.dbaName?.toLowerCase().includes(query) ||
+      company.nmlsCompanyId.includes(query)
+    )
+  })
+
+  // Filter Branches
+  const filteredBranches = mockBranches.filter(branch => {
+    if (!participantSearch) return true
+    const query = participantSearch.toLowerCase()
+    return (
+      branch.branchName.toLowerCase().includes(query) ||
+      branch.address.city.toLowerCase().includes(query)
+    )
+  })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -149,25 +235,34 @@ export function ScheduleMeetingModal({
     setSelectedParticipants(prev => prev.filter(p => p.id !== participantId))
   }
 
-  const addParticipant = (contact: Contact) => {
-    if (!selectedParticipants.find(p => p.id === contact.id)) {
-      setSelectedParticipants(prev => [...prev, contact])
+  const addParticipant = (entityType: EntityType, entityId: string) => {
+    const participant = getEntityDetails(entityType, entityId)
+    if (!participant) return
+    
+    if (!selectedParticipants.find(p => p.id === participant.id)) {
+      setSelectedParticipants(prev => [...prev, participant])
     }
   }
 
-  const toggleParticipant = (contact: Contact) => {
-    if (selectedParticipants.find(p => p.id === contact.id)) {
-      removeParticipant(contact.id)
+  const toggleParticipant = (entityType: EntityType, entityId: string) => {
+    const participant = getEntityDetails(entityType, entityId)
+    if (!participant) return
+
+    if (selectedParticipants.find(p => p.id === participant.id)) {
+      removeParticipant(participant.id)
     } else {
-      addParticipant(contact)
+      addParticipant(entityType, entityId)
     }
   }
 
-  const filteredContacts = allContacts.filter(contact =>
-    contact.name.toLowerCase().includes(participantSearch.toLowerCase()) ||
-    contact.email?.toLowerCase().includes(participantSearch.toLowerCase()) ||
-    contact.phone?.includes(participantSearch)
-  )
+  const isSelected = (entityType: EntityType, entityId: string) => {
+    const participant = getEntityDetails(entityType, entityId)
+    return participant ? selectedParticipants.some(p => p.id === participant.id) : false
+  }
+
+  const filteredContacts = addParticipantTab === 'mlo' ? filteredMLOs :
+                          addParticipantTab === 'company' ? filteredCompanies :
+                          addParticipantTab === 'branch' ? filteredBranches : []
 
   if (showAddParticipants) {
     return (
@@ -185,7 +280,7 @@ export function ScheduleMeetingModal({
               </Button>
               <DialogTitle className="text-xl font-semibold text-[#001A5B] flex items-center">
                 <span className="w-1 h-6 bg-gradient-to-b from-[#001A5B] to-[#000d2e] rounded-full mr-3"></span>
-                Add From Contacts
+                Add Meeting Participants
               </DialogTitle>
             </div>
           </DialogHeader>
@@ -195,7 +290,7 @@ export function ScheduleMeetingModal({
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
-                placeholder="Search name, phone no."
+                placeholder="Search by name, NMLS ID..."
                 value={participantSearch}
                 onChange={(e) => setParticipantSearch(e.target.value)}
                 className="pl-10 border-[#E2E7F0] focus:ring-[#001A5B]/30 focus:border-transparent"
@@ -203,57 +298,156 @@ export function ScheduleMeetingModal({
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-6 border-b border-gray-200">
-              {(['All', 'Favorites', 'Departments', 'Branches', 'External'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setAddParticipantTab(tab)}
-                  className={`pb-2 text-sm font-medium transition-all ${
-                    addParticipantTab === tab
-                      ? 'text-[#001A5B] border-b-2 border-[#001A5B]'
-                      : 'text-gray-500 hover:text-[#001A5B]'
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
+            <div className="flex gap-1 border-b border-gray-200">
+              {[
+                { type: 'mlo' as EntityType, label: 'MLOs', icon: User },
+                { type: 'company' as EntityType, label: 'Companies', icon: Building2 },
+                { type: 'branch' as EntityType, label: 'Branches', icon: MapPin }
+              ].map((tab) => {
+                const Icon = tab.icon
+                return (
+                  <button
+                    key={tab.type}
+                    onClick={() => setAddParticipantTab(tab.type)}
+                    className={`flex items-center gap-2 px-4 py-2 text-sm font-medium transition-all ${
+                      addParticipantTab === tab.type
+                        ? 'text-[#001A5B] border-b-2 border-[#001A5B] bg-[#001A5B]/5'
+                        : 'text-gray-500 hover:text-[#001A5B]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {tab.label}
+                    <Badge variant="secondary" className="ml-1">
+                      {tab.type === 'mlo' ? filteredMLOs.length :
+                       tab.type === 'company' ? filteredCompanies.length :
+                       filteredBranches.length}
+                    </Badge>
+                  </button>
+                )
+              })}
             </div>
+
+            {/* Filter for MLOs */}
+            {addParticipantTab === 'mlo' && (
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="activeOnly"
+                  checked={filterActiveOnly}
+                  onChange={(e) => setFilterActiveOnly(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-[#001A5B] focus:ring-[#001A5B]"
+                />
+                <label htmlFor="activeOnly" className="text-sm text-gray-600">
+                  Active Licenses Only
+                </label>
+              </div>
+            )}
 
             {/* Contact List */}
             <div className="max-h-[400px] overflow-y-auto space-y-2">
-              {filteredContacts.map((contact) => {
-                const isSelected = selectedParticipants.find(p => p.id === contact.id)
+              {/* MLOs List */}
+              {addParticipantTab === 'mlo' && filteredMLOs.map((mlo) => {
+                const company = mlo.currentCompanyId ? mockCompanies.find(c => c.id === mlo.currentCompanyId) : null
+                const selected = isSelected('mlo', mlo.id)
                 return (
                   <div
-                    key={contact.id}
+                    key={mlo.id}
                     className="flex items-center gap-3 p-3 hover:bg-[#001A5B]/5 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-[#E2E7F0]"
-                    onClick={() => toggleParticipant(contact)}
+                    onClick={() => toggleParticipant('mlo', mlo.id)}
                   >
                     <input
                       type="checkbox"
-                      checked={!!isSelected}
+                      checked={selected}
                       onChange={() => {}}
                       className="h-4 w-4 rounded border-gray-300 text-[#001A5B] focus:ring-[#001A5B]"
                     />
-                    <Image
-                      src={contact.avatar || 'https://picsum.photos/id/1011/40/40'}
-                      alt={contact.name}
-                      width={40}
-                      height={40}
-                      className="rounded-full"
-                    />
                     <div className="flex-1">
-                      <div className="font-medium text-[#001A5B]">{contact.name}</div>
-                      <div className="text-sm text-gray-500">{contact.title}</div>
+                      <div className="flex items-center gap-2">
+                        <div className="font-medium text-[#001A5B]">{getMLODisplayName(mlo)}</div>
+                        <NMLSIdDisplay nmlsId={mlo.nmlsId} />
+                        <Badge variant={mlo.mloStatus === 'active' ? 'default' : 'secondary'} className="text-xs">
+                          {mlo.mloStatus}
+                        </Badge>
+                      </div>
+                      {company && (
+                        <div className="text-sm text-gray-600 mt-1">{company.legalName}</div>
+                      )}
+                      {mlo.primaryState && (
+                        <div className="text-xs text-gray-500 mt-1">{mlo.primaryState}</div>
+                      )}
                     </div>
-                    {contact.department && (
-                      <span className="px-2 py-1 bg-[#001A5B]/10 text-[#001A5B] rounded text-xs font-medium">
-                        {contact.department}
-                      </span>
-                    )}
                   </div>
                 )
               })}
+
+              {/* Companies List */}
+              {addParticipantTab === 'company' && filteredCompanies.map((company) => {
+                const selected = isSelected('company', company.id)
+                return (
+                  <div
+                    key={company.id}
+                    className="flex items-center gap-3 p-3 hover:bg-[#001A5B]/5 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-[#E2E7F0]"
+                    onClick={() => toggleParticipant('company', company.id)}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => {}}
+                      className="h-4 w-4 rounded border-gray-300 text-[#001A5B] focus:ring-[#001A5B]"
+                    />
+                    <Building2 className="h-10 w-10 text-[#001A5B]/70" />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <div className="font-medium text-[#001A5B]">{company.legalName}</div>
+                        <CompanyTypeBadge type={company.companyType} />
+                      </div>
+                      <div className="text-sm text-gray-600 mt-1">
+                        HQ: {company.headquartersAddress.city}, {company.headquartersAddress.state}
+                      </div>
+                      <div className="text-xs text-gray-500 mt-1">NMLS #{company.nmlsCompanyId}</div>
+                    </div>
+                  </div>
+                )
+              })}
+
+              {/* Branches List */}
+              {addParticipantTab === 'branch' && filteredBranches.map((branch) => {
+                const company = mockCompanies.find(c => c.id === branch.companyId)
+                const selected = isSelected('branch', branch.id)
+                return (
+                  <div
+                    key={branch.id}
+                    className="flex items-center gap-3 p-3 hover:bg-[#001A5B]/5 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-[#E2E7F0]"
+                    onClick={() => toggleParticipant('branch', branch.id)}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => {}}
+                      className="h-4 w-4 rounded border-gray-300 text-[#001A5B] focus:ring-[#001A5B]"
+                    />
+                    <MapPin className="h-10 w-10 text-[#001A5B]/70" />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <div className="font-medium text-[#001A5B]">{branch.branchName}</div>
+                        {company && <CompanyTypeBadge type={company.companyType} />}
+                      </div>
+                      {company && (
+                        <div className="text-sm text-gray-600 mt-1">Parent: {company.legalName}</div>
+                      )}
+                      <div className="text-xs text-gray-500 mt-1">
+                        {branch.address.city}, {branch.address.state}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+
+              {filteredContacts.length === 0 && (
+                <div className="text-center py-8 text-gray-500">
+                  No {addParticipantTab === 'mlo' ? 'MLOs' : addParticipantTab === 'company' ? 'companies' : 'branches'} found
+                </div>
+              )}
             </div>
 
             {/* Footer */}
@@ -307,7 +501,7 @@ export function ScheduleMeetingModal({
               required
             />
             <div className="text-xs text-[#001A5B] mt-1.5 text-right font-medium">
-              ID: {meetingId}
+              ID: {meetingId || 'Generating...'}
             </div>
           </div>
 
@@ -439,16 +633,29 @@ export function ScheduleMeetingModal({
                   key={participant.id}
                   className="flex items-center gap-2 px-3 py-2 bg-[#001A5B]/5 border border-[#E2E7F0] rounded-lg"
                 >
-                  {participant.avatar && (
-                    <Image
-                      src={participant.avatar}
-                      alt={participant.name}
-                      width={24}
-                      height={24}
-                      className="rounded-full"
-                    />
+                  {participant.entityType === 'mlo' && participant.avatar && (
+                    <div className="w-6 h-6 rounded-full bg-[#001A5B] text-white flex items-center justify-center text-xs">
+                      {participant.name.charAt(0)}
+                    </div>
                   )}
-                  <span className="text-sm flex-1">{participant.name}</span>
+                  {participant.entityType === 'company' && <Building2 className="h-5 w-5 text-[#001A5B]" />}
+                  {participant.entityType === 'branch' && <MapPin className="h-5 w-5 text-[#001A5B]" />}
+                  
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium">{participant.name}</span>
+                      {participant.nmlsId && <NMLSIdDisplay nmlsId={participant.nmlsId} />}
+                      {participant.licenseStatus && (
+                        <Badge variant={participant.licenseStatus === 'active' ? 'default' : 'secondary'} className="text-xs">
+                          {participant.licenseStatus}
+                        </Badge>
+                      )}
+                      {participant.companyType && <CompanyTypeBadge type={participant.companyType} />}
+                    </div>
+                    {participant.companyName && (
+                      <div className="text-xs text-gray-500">{participant.companyName}</div>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => removeParticipant(participant.id)}

@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Phone, Search } from 'lucide-react'
+import { Phone, Search, Building2, User, MapPin, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
 import {
   Select,
   SelectContent,
@@ -13,7 +14,12 @@ import {
 } from '@/components/ui/select'
 import { DialpadPanel } from '@/components/deskphone/dialpad-panel'
 import { IncomingCallBanner } from '@/components/deskphone/incoming-call-banner'
+import { EnhancedCallerID } from '@/components/deskphone/enhanced-caller-id'
 import { useCallBanner } from '@/contexts/CallBannerContext'
+import { mockMLOs } from '@/data/mockMLOs'
+import { mockCompanies } from '@/data/mockCompanies'
+import { mockBranches } from '@/data/mockBranches'
+import { lookupPhoneNumber, PhoneLookupResult, formatPhoneNumber } from '@/utils/phoneNumberLookup'
 
 type CallType = 'all' | 'outgoing' | 'incoming' | 'missed'
 
@@ -25,6 +31,11 @@ interface Call {
   type: 'outgoing' | 'incoming' | 'missed'
   via: string
   timestamp: number // For filtering by date
+  // NMLS enrichment
+  entityType?: 'mlo' | 'company' | 'branch'
+  nmlsId?: string
+  companyName?: string
+  licenseStatus?: string
 }
 
 // Sample contacts list (same as in chat-drawer)
@@ -39,35 +50,66 @@ const contacts = [
   { id: '8', name: 'Tom Martinez', phone: '+1234567897', department: 'Support' },
 ]
 
-const initialCalls: Call[] = [
-  {
-    id: '1',
-    name: 'John Doe',
-    number: '+33 213 123 1231',
-    time: '1h ago',
-    type: 'outgoing',
-    via: 'SALES HQ',
-    timestamp: Date.now() - 3600000 // 1 hour ago
-  },
-  {
-    id: '2',
-    name: 'Unknown',
-    number: '+33 213 123 1231',
-    time: '8m ago',
-    type: 'incoming',
-    via: 'SALES HQ',
-    timestamp: Date.now() - 480000 // 8 minutes ago
-  },
-  {
-    id: '3',
-    name: 'Sharon Williams',
-    number: '+33 213 123 1231',
-    time: '2m ago',
-    type: 'missed',
-    via: 'SALES HQ',
-    timestamp: Date.now() - 120000 // 2 minutes ago
+// Create enriched initial calls with NMLS data
+function createInitialCalls(): Call[] {
+  // Use actual phone numbers from mock data
+  const adamLoos = mockMLOs.find(m => m.nmlsId === '1234567')
+  const firstNational = mockCompanies.find(c => c.nmlsCompanyId === '123456')
+  const charlotteBranch = mockBranches.find(b => b.nmlsBranchId === '123456-1')
+  
+  const calls: Call[] = []
+  
+  if (adamLoos) {
+    calls.push({
+      id: '1',
+      name: `${adamLoos.firstName} ${adamLoos.lastName}`,
+      number: adamLoos.businessPhone,
+      time: '1h ago',
+      type: 'outgoing',
+      via: 'SALES HQ',
+      timestamp: Date.now() - 3600000,
+      entityType: 'mlo',
+      nmlsId: adamLoos.nmlsId,
+      companyName: firstNational?.legalName,
+      licenseStatus: adamLoos.mloStatus
+    })
   }
-]
+  
+  if (firstNational) {
+    calls.push({
+      id: '2',
+      name: firstNational.legalName,
+      number: firstNational.mainPhone,
+      time: '8m ago',
+      type: 'incoming',
+      via: 'SALES HQ',
+      timestamp: Date.now() - 480000,
+      entityType: 'company',
+      nmlsId: firstNational.nmlsCompanyId,
+      companyName: firstNational.legalName
+    })
+  }
+  
+  if (charlotteBranch && charlotteBranch.phone) {
+    calls.push({
+      id: '3',
+      name: charlotteBranch.branchName,
+      number: charlotteBranch.phone,
+      time: '2m ago',
+      type: 'missed',
+      via: 'SALES HQ',
+      timestamp: Date.now() - 120000,
+      entityType: 'branch',
+      nmlsId: charlotteBranch.nmlsBranchId,
+      companyName: firstNational?.legalName,
+      licenseStatus: charlotteBranch.licenseStatus
+    })
+  }
+  
+  return calls
+}
+
+const initialCalls = createInitialCalls()
 
 export default function DeskphonePage() {
   const [searchQuery, setSearchQuery] = useState('')
@@ -86,6 +128,10 @@ export default function DeskphonePage() {
     name?: string
     number: string
   } | null>(null)
+  
+  // NMLS Caller ID state
+  const [currentCallerLookup, setCurrentCallerLookup] = useState<PhoneLookupResult>(null)
+  const [selectedCallForDetails, setSelectedCallForDetails] = useState<string | null>(null)
 
   const { setShowCallBanner } = useCallBanner()
 
@@ -94,10 +140,29 @@ export default function DeskphonePage() {
     setLastDialedNumber(number)
     setIsCallActive(true)
     
+    // Lookup NMLS information for this number
+    const lookupResult = lookupPhoneNumber(number, mockMLOs, mockCompanies, mockBranches)
+    setCurrentCallerLookup(lookupResult)
+    
+    // Determine caller name from lookup or contacts
+    let callerName = 'Unknown'
+    if (lookupResult) {
+      if (lookupResult.entityType === 'mlo') {
+        const mlo = lookupResult.entity
+        callerName = `${mlo.firstName} ${mlo.lastName}`
+      } else if (lookupResult.entityType === 'company') {
+        callerName = lookupResult.entity.legalName
+      } else if (lookupResult.entityType === 'branch') {
+        callerName = lookupResult.entity.branchName
+      }
+    } else {
+      const contact = contacts.find(c => c.phone === number)
+      if (contact) callerName = contact.name
+    }
+    
     // Show call banner for outgoing call
-    const contactName = contacts.find(c => c.phone === number)?.name
     setShowCallBanner(true, {
-      name: contactName,
+      name: callerName,
       phoneNumber: number,
       callType: 'Outgoing Voice Call',
       via: 'SALES HQ'
@@ -105,17 +170,17 @@ export default function DeskphonePage() {
     
     // Simulate call end after some time (for demo purposes)
     setTimeout(() => {
-      handleEndCall(number, contactName || 'Unknown')
+      handleEndCall(number, callerName, lookupResult)
     }, 5000)
   }
 
-  const handleEndCall = (number: string, name: string) => {
+  const handleEndCall = (number: string, name: string, lookupResult: PhoneLookupResult) => {
     setIsCallActive(false)
     setIsMuted(false)
     setIsOnHold(false)
     setShowCallBanner(false)
     
-    // Add to recent calls
+    // Build enriched call record
     const newCall: Call = {
       id: Date.now().toString(),
       name: name,
@@ -126,7 +191,32 @@ export default function DeskphonePage() {
       timestamp: Date.now()
     }
     
+    // Add NMLS enrichment if found
+    if (lookupResult) {
+      if (lookupResult.entityType === 'mlo') {
+        const mlo = lookupResult.entity
+        newCall.entityType = 'mlo'
+        newCall.nmlsId = mlo.nmlsId
+        newCall.licenseStatus = mlo.mloStatus
+        if (lookupResult.company) {
+          newCall.companyName = lookupResult.company.legalName
+        }
+      } else if (lookupResult.entityType === 'company') {
+        const company = lookupResult.entity
+        newCall.entityType = 'company'
+        newCall.nmlsId = company.nmlsCompanyId
+        newCall.companyName = company.legalName
+      } else if (lookupResult.entityType === 'branch') {
+        const branch = lookupResult.entity
+        newCall.entityType = 'branch'
+        newCall.nmlsId = branch.nmlsBranchId
+        newCall.licenseStatus = branch.licenseStatus
+        newCall.companyName = lookupResult.company.legalName
+      }
+    }
+    
     setRecentCalls(prev => [newCall, ...prev])
+    setCurrentCallerLookup(null)
   }
 
   const handleRedial = () => {
@@ -214,7 +304,7 @@ export default function DeskphonePage() {
       <div className="flex flex-1">
         {/* Dialer Section */}
         <div className="flex flex-1 flex-col items-center justify-center p-8">
-          <div className="w-full max-w-2xl">
+          <div className="w-full max-w-2xl space-y-6">
             {/* Incoming Call Banner */}
             {incomingCall && (
               <IncomingCallBanner
@@ -224,6 +314,20 @@ export default function DeskphonePage() {
                 onAnswer={handleAnswerCall}
                 onDecline={handleDeclineCall}
               />
+            )}
+            
+            {/* Enhanced Caller ID - shown during active call */}
+            {currentCallerLookup !== null && (
+              <div className="mb-4">
+                <EnhancedCallerID
+                  lookupResult={currentCallerLookup}
+                  phoneNumber={lastDialedNumber || ''}
+                  onCreateContact={() => {
+                    console.log('Create contact clicked')
+                    // TODO: Open create contact modal
+                  }}
+                />
+              </div>
             )}
 
             {/* Dialpad Panel */}
@@ -244,7 +348,7 @@ export default function DeskphonePage() {
             />
 
             {/* Demo Button - Remove when backend is connected */}
-            <div className="mt-6 text-center">
+            <div className="text-center">
               <Button
                 onClick={simulateIncomingCall}
                 variant="outline"
@@ -258,8 +362,8 @@ export default function DeskphonePage() {
         </div>
 
         {/* Recent Calls Sidebar */}
-        <div className="w-80 border-l border-gray-200 bg-white shadow-lg">
-          <div className="p-4">
+        <div className="w-[480px] border-l border-gray-200 bg-white shadow-lg overflow-y-auto">
+          <div className="p-6">
             {/* Header */}
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-semibold text-[#001A5B] flex items-center">
@@ -326,37 +430,152 @@ export default function DeskphonePage() {
                 Missed
               </Button>
             </div>
+            
+            {/* Enhanced Caller ID Preview - shown when call selected from history */}
+            {selectedCallForDetails && (
+              <div className="mb-4">
+                <EnhancedCallerID
+                  lookupResult={lookupPhoneNumber(
+                    recentCalls.find(c => c.id === selectedCallForDetails)?.number || '',
+                    mockMLOs,
+                    mockCompanies,
+                    mockBranches
+                  )}
+                  phoneNumber={recentCalls.find(c => c.id === selectedCallForDetails)?.number || ''}
+                  onCreateContact={() => {
+                    console.log('Create contact clicked')
+                    // TODO: Open create contact modal
+                  }}
+                />
+              </div>
+            )}
 
             {/* Call List */}
-            <div className="space-y-2">
-              {filteredCalls.map((call) => (
-                <div
-                  key={call.id}
-                  className="flex items-start gap-3 rounded-xl p-3 border border-[#001A5B]/30 shadow-sm hover:shadow-md hover:border-[#001A5B]/50 transition-all duration-200 bg-white"
-                >
-                  <Phone
-                    className={`mt-1 h-4 w-4 ${
-                      call.type === 'missed'
-                        ? 'text-red-500'
-                        : call.type === 'incoming'
-                        ? 'text-green-500'
-                        : 'text-[#001A5B]'
+            <div className="space-y-3">
+              {filteredCalls.map((call) => {
+                const isSelected = selectedCallForDetails === call.id
+                
+                return (
+                  <div
+                    key={call.id}
+                    onClick={() => setSelectedCallForDetails(isSelected ? null : call.id)}
+                    className={`rounded-xl p-4 border shadow-sm transition-all duration-200 cursor-pointer ${
+                      isSelected 
+                        ? 'border-[#001A5B] bg-[#001A5B]/5 shadow-md' 
+                        : 'border-[#001A5B]/30 bg-white hover:shadow-md hover:border-[#001A5B]/50'
                     }`}
-                  />
-                  <div className="flex-1">
-                    <div className="flex justify-between">
-                      <div>
-                        {call.name && (
-                          <div className="font-medium text-[#001A5B]">{call.name}</div>
+                  >
+                    <div className="flex items-start gap-3">
+                      {/* Icon based on entity type */}
+                      <div className="flex-shrink-0 mt-1">
+                        {call.entityType === 'mlo' ? (
+                          <div className={`rounded-full p-2 ${
+                            call.type === 'missed' ? 'bg-red-100' :
+                            call.type === 'incoming' ? 'bg-green-100' :
+                            'bg-blue-100'
+                          }`}>
+                            <User className={`h-4 w-4 ${
+                              call.type === 'missed' ? 'text-red-600' :
+                              call.type === 'incoming' ? 'text-green-600' :
+                              'text-[#001A5B]'
+                            }`} />
+                          </div>
+                        ) : call.entityType === 'company' ? (
+                          <div className={`rounded-full p-2 ${
+                            call.type === 'missed' ? 'bg-red-100' :
+                            call.type === 'incoming' ? 'bg-green-100' :
+                            'bg-purple-100'
+                          }`}>
+                            <Building2 className={`h-4 w-4 ${
+                              call.type === 'missed' ? 'text-red-600' :
+                              call.type === 'incoming' ? 'text-green-600' :
+                              'text-purple-600'
+                            }`} />
+                          </div>
+                        ) : call.entityType === 'branch' ? (
+                          <div className={`rounded-full p-2 ${
+                            call.type === 'missed' ? 'bg-red-100' :
+                            call.type === 'incoming' ? 'bg-green-100' :
+                            'bg-green-100'
+                          }`}>
+                            <MapPin className={`h-4 w-4 ${
+                              call.type === 'missed' ? 'text-red-600' :
+                              call.type === 'incoming' ? 'text-green-600' :
+                              'text-green-600'
+                            }`} />
+                          </div>
+                        ) : (
+                          <div className={`rounded-full p-2 ${
+                            call.type === 'missed' ? 'bg-red-100' :
+                            call.type === 'incoming' ? 'bg-green-100' :
+                            'bg-gray-100'
+                          }`}>
+                            <Phone className={`h-4 w-4 ${
+                              call.type === 'missed' ? 'text-red-600' :
+                              call.type === 'incoming' ? 'text-green-600' :
+                              'text-gray-600'
+                            }`} />
+                          </div>
                         )}
-                        <div className="text-sm text-gray-600">{call.number}</div>
-                        <div className="text-xs text-gray-400 mt-0.5">VIA {call.via}</div>
                       </div>
-                      <div className="text-sm text-gray-500">{call.time}</div>
+                      
+                      <div className="flex-1 min-w-0">
+                        {/* Header row: Name and time */}
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <div className="flex items-center gap-2 flex-wrap min-w-0">
+                            <span className="font-semibold text-[#001A5B] truncate">{call.name}</span>
+                            {call.entityType && (
+                              <Badge className="bg-blue-100 text-blue-800 border-blue-300 text-xs flex-shrink-0">
+                                {call.entityType.toUpperCase()}
+                              </Badge>
+                            )}
+                          </div>
+                          <span className="text-xs text-gray-500 flex-shrink-0">{call.time}</span>
+                        </div>
+                        
+                        {/* Phone number */}
+                        <div className="text-sm text-gray-600 mb-2">{call.number}</div>
+                        
+                        {/* Badges row: NMLS ID and License Status */}
+                        <div className="flex items-center flex-wrap gap-2 mb-2">
+                          {call.nmlsId && (
+                            <div className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-gray-100 border border-gray-200">
+                              <Shield className="h-3 w-3 text-gray-600" />
+                              <span className="text-xs text-gray-700 font-medium">NMLS #{call.nmlsId}</span>
+                            </div>
+                          )}
+                          {call.licenseStatus && (
+                            <Badge 
+                              className={`text-xs ${
+                                call.licenseStatus === 'active' 
+                                  ? 'bg-green-100 text-green-800 border-green-300'
+                                  : call.licenseStatus === 'inactive'
+                                  ? 'bg-gray-100 text-gray-800 border-gray-300'
+                                  : call.licenseStatus === 'suspended'
+                                  ? 'bg-red-100 text-red-800 border-red-300'
+                                  : 'bg-yellow-100 text-yellow-800 border-yellow-300'
+                              }`}
+                            >
+                              {call.licenseStatus.toUpperCase()}
+                            </Badge>
+                          )}
+                        </div>
+                        
+                        {/* Company affiliation and via */}
+                        <div className="space-y-1">
+                          {call.companyName && call.entityType !== 'company' && (
+                            <div className="text-xs text-gray-600 flex items-center gap-1">
+                              <Building2 className="h-3 w-3 flex-shrink-0" />
+                              <span className="truncate">{call.companyName}</span>
+                            </div>
+                          )}
+                          <div className="text-xs text-gray-400">VIA {call.via}</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
         </div>

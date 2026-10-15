@@ -3,12 +3,13 @@
 import { ProfileMenu } from '@/components/profile-menu'
 import ChatDrawer from '@/components/chat-drawer'
 import { Home, Users, Phone, FileText, Database, CheckSquare, List, Bell, ChevronDown, ChevronRight } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { CallBannerProvider, useCallBanner } from '@/contexts/CallBannerContext'
 import { CallBanner } from '@/components/call-banner'
 import { ChatProvider } from '@/contexts/ChatContext'
 import Image from 'next/image'
+import { suppressExtensionHydrationWarnings } from '@/lib/suppressHydrationWarning'
 
 const workflows = [
   { name: 'All', path: '/tasks' },
@@ -32,6 +33,11 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
   const { showCallBanner, phoneNumber, currentCallDetails, setShowCallBanner } = useCallBanner()
   const [isTasksOpen, setIsTasksOpen] = useState(true)
   const pathname = usePathname()
+  
+  // Suppress hydration warnings from browser extensions
+  useEffect(() => {
+    suppressExtensionHydrationWarnings()
+  }, [])
   
   // Check if we're on the meeting, join page, or auth pages
   const isMeetingPage = pathname === '/meeting' || pathname === '/meeting/join'

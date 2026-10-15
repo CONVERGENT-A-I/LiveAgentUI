@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { CallBanner } from '@/components/call-banner'
 import { Button } from '@/components/ui/button'
@@ -36,7 +36,8 @@ const initialMeetings: Meeting[] = [
     title: 'Lorem Ipsum Meeting Title', 
     participants: 6, 
     isStarting: true,
-    date: new Date(Date.now() + 12 * 60 * 1000).toISOString()
+    // Will be set on client side to avoid hydration mismatch
+    date: '' // Empty initially
   },
   { 
     id: '2', 
@@ -89,6 +90,17 @@ function HomeContent() {
   const [showScheduleMeeting, setShowScheduleMeeting] = useState(false)
   const [upcomingMeetings, setUpcomingMeetings] = useState<Meeting[]>(initialMeetings)
 
+  // Set meeting date on client side only to avoid hydration mismatch
+  useEffect(() => {
+    setUpcomingMeetings(meetings => 
+      meetings.map(meeting => 
+        meeting.id === '1' && !meeting.date
+          ? { ...meeting, date: new Date(Date.now() + 12 * 60 * 1000).toISOString() }
+          : meeting
+      )
+    )
+  }, [])
+
   // Function to sort meetings - minutes first, then by time
   const sortMeetings = (meetings: Meeting[]) => {
     return [...meetings].sort((a, b) => {
@@ -121,7 +133,7 @@ function HomeContent() {
     const [hours, minutes] = time.split(':').map(Number)
     
     const newMeeting: Meeting = {
-      id: `meeting-${Date.now()}`,
+      id: `meeting-${upcomingMeetings.length + 1}`, // Use counter instead of Date.now()
       title: meetingData.title,
       startTime: meetingData.startTime,
       participants: meetingData.participants.length,
